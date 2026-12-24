@@ -25,7 +25,7 @@ For server-enforced read-only access, replace `--mcp-drafts` with `--mcp`. This 
 For a host project, install the release wheel with its agent dependencies.
 
 ```sh
-uv pip install './dist/pysurface-0.11.1-py3-none-any.whl[agents]'
+uv pip install './dist/pysurface-0.11.2-py3-none-any.whl[agents]'
 ```
 
 Import `build_agent` from `pysurface.agents`. Call `build_agent(role, model, *, headers=None, port=None)` with `author` or `reviewer` and your host’s model or provider name. The returned native Pydantic AI agent supports `await agent.run(prompt)` and uses a filtered MCP toolset. Install the model provider dependencies in the host. Start a fresh agent for every identity and supply authorized headers at runtime. Avoid passing secrets in prompts.

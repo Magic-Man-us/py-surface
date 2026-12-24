@@ -455,3 +455,20 @@ def test_json_choice_identity() -> None:
     )
     with pytest.raises(ValueError, match="Unknown choice"):
         validate_query(query_for(True), info)
+
+
+def test_layout_validates_nested_edits_and_preserves_model_classes() -> None:
+    state = pysurface.initial_state(BOARD)
+    restored = pysurface.apply_layout(BOARD, state)
+    assert restored.model is Item
+    table = restored.widgets[0].content
+    assert isinstance(table, pysurface.Table) and table.model is Item
+    # model_copy bypasses field validation. A draft must never publish an invalid query.
+    invalid = state.query.model_copy(update={"limit": 0})
+    with pytest.raises(ValidationError, match="limit"):
+        pysurface.apply_layout(BOARD, state.model_copy(update={"query": invalid}))
+    narrow = state.layout[0].model_copy(update={"span": 1})
+    with pytest.raises(ValidationError, match="Widget span"):
+        pysurface.apply_layout(
+            BOARD, state.model_copy(update={"layout": (narrow, *state.layout[1:])})
+        )

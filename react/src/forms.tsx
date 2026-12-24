@@ -1,10 +1,11 @@
 import { useState, useId } from "react";
 import { parseJson, isRow, type Row, type Schema } from "./client.js";
+import { ChoiceOptions } from "./appearance.js";
 import { calendarInput } from "./timestamp.js";
 import { usePySurface } from "./context.js";
 
 function useCommand(operation: string, visibleKeys?: ReadonlySet<string>) {
-  const { manifest, selected, pending, run, data } = usePySurface();
+  const { manifest, selected, pending, run } = usePySurface();
   const op = manifest.operations[operation]!;
   const keys = op.model ? (selected[op.model] ?? []) : [];
   const disabled =
@@ -12,17 +13,11 @@ function useCommand(operation: string, visibleKeys?: ReadonlySet<string>) {
     (visibleKeys !== undefined && keys.some((key) => !visibleKeys.has(key))) ||
     (op.selection === "single" && keys.length !== 1) ||
     (op.selection === "multiple" && !keys.length);
-  const model = op.model;
-  const row = model
-    ? data[model]?.find(
-        (r) => String(r[manifest.sources[model]!.key]) === keys[0],
-      )
-    : undefined;
   return {
     op,
     pending,
     disabled,
-    row,
+    keys,
     send: (values: Row, message?: string | null) =>
       !disabled && (!message || window.confirm(message))
         ? run(operation, values)
@@ -157,11 +152,7 @@ function Input({
           )
         }
       >
-        {f.choices.map((v, i) => (
-          <option key={i} value={i}>
-            {String(v)}
-          </option>
-        ))}
+        <ChoiceOptions values={f.choices} />
       </select>
     );
   } else if (widget === "select" || widget === "radio") {
@@ -212,11 +203,7 @@ function Input({
           }
         >
           <option value="">Choose…</option>
-          {f.choices.map((v, i) => (
-            <option key={i} value={i}>
-              {String(v)}
-            </option>
-          ))}
+          <ChoiceOptions values={f.choices} />
         </select>
       );
   } else if (widget === "switch" || widget === "checkbox") {
@@ -358,13 +345,8 @@ function Input({
 }
 export function Form({ node }: { node: Schema["Form"] }) {
   const command = useCommand(node.operation);
-  const { selected } = usePySurface();
   return (
-    <Editor
-      key={JSON.stringify(command.op.model ? selected[command.op.model] : [])}
-      node={node}
-      command={command}
-    />
+    <Editor key={JSON.stringify(command.keys)} node={node} command={command} />
   );
 }
 function Editor({
@@ -374,17 +356,24 @@ function Editor({
   node: Schema["Form"];
   command: ReturnType<typeof useCommand>;
 }) {
-  const { op, disabled, row, send } = command;
+  const { op, disabled, keys, send } = command;
+  const { manifest, data } = usePySurface();
+  const model = op.model;
+  const record =
+    n.prefill && model && keys.length === 1
+      ? data[model]?.find(
+          (r) => String(r[manifest.sources[model]!.key]) === keys[0],
+        )
+      : undefined;
   const [step, go] = useState(0);
-  const initial = () =>
-    defaults(op.fields, n.prefill ? row : undefined, n.controls);
+  const initial = defaults(op.fields, record, n.controls);
   const [draft, set] = useState(initial);
   const [changed, edit] = useState(false);
-  const baseline = JSON.stringify(initial());
+  const baseline = JSON.stringify(initial);
   const [original, snapshot] = useState(baseline);
   const stale = n.prefill && original !== baseline;
   function resetDraft() {
-    set(initial());
+    set(initial);
     snapshot(baseline);
     edit(false);
     clear((v) => v + 1);
@@ -404,10 +393,10 @@ function Editor({
           return;
         }
         if (await send(draft, n.confirm)) {
-          go(0);
           if (!n.prefill) {
             resetDraft();
           } else {
+            go(0);
             edit(false);
             snapshot(JSON.stringify(draft));
           }

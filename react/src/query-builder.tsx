@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import type { QuerySpec, Schema } from "./client.js";
+import { ChoiceOptions } from "./appearance.js";
 import { calendarInput } from "./timestamp.js";
 type Field = Schema["FieldInfo"];
 type Rule = Schema["Rule-Output"];
@@ -136,11 +137,7 @@ function Predicate({
             value={values.indexOf(rule.value)}
             onChange={(e) => update(values[e.target.selectedIndex]!)}
           >
-            {values.map((v, i) => (
-              <option key={i} value={i}>
-                {String(v)}
-              </option>
-            ))}
+            <ChoiceOptions values={values} />
           </select>
         ) : (
           <input

@@ -34,6 +34,7 @@ def test_configure(tmp_path: Path) -> None:
         "args": ["-I", "-m", "pysurface.qa.cli", "--origin", origin],
     }
     assert configure(tmp_path, origin).read_bytes() == first
+    assert configure(tmp_path, origin + "/").read_bytes() == first
     with pytest.raises(ValueError, match="settings differ"):
         configure(tmp_path, "http://127.0.0.1:8778")
     assert path.read_bytes() == first

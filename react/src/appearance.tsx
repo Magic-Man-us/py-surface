@@ -25,7 +25,8 @@ export function appearance(options: Options): Appearance {
     style["--pysurface-text"] = sizes[options.text_size];
     style.fontSize = "var(--pysurface-text)";
   }
-  if (options.title_size) style["--pysurface-title"] = sizes[options.title_size];
+  if (options.title_size)
+    style["--pysurface-title"] = sizes[options.title_size];
   if (options.align) style.textAlign = options.align;
   if (options.spacing)
     style["--pysurface-gap"] = { tight: "8px", normal: "16px", airy: "24px" }[
@@ -50,4 +51,17 @@ export function RichText({ value }: { value: string }) {
       <MarkdownText value={value} />
     </Deferred>
   );
+}
+
+/** Option indices preserve the JSON type of each Pydantic enum or literal. */
+export function ChoiceOptions({
+  values,
+}: {
+  values: Schema["FieldInfo"]["choices"];
+}) {
+  return values.map((value, index) => (
+    <option key={index} value={index}>
+      {String(value)}
+    </option>
+  ));
 }

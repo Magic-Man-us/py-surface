@@ -2,37 +2,46 @@
 
 import tomllib
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Literal
 
 import httpx2
 from fastmcp.client.transports import StreamableHttpTransport
-from pydantic import AliasPath, AnyHttpUrl, BaseModel, Field, TypeAdapter
+from pydantic import (
+    AliasPath,
+    AnyHttpUrl,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    validate_call,
+)
 from pydantic_ai import Agent
 from pydantic_ai.mcp import MCPToolset
 from pydantic_ai.models import Model
+
+from ..base import PORT
 
 # Editable installs resolve the same Codex resources from the repository root.
 _PACKAGE = Path(__file__).resolve().parent
 _ROOT = _PACKAGE if (_PACKAGE / "plugins").is_dir() else _PACKAGE.parents[2]
 _PLUGIN = _ROOT / "plugins" / "pysurface"
 type Role = Literal["author", "reviewer"]
-_ROLE = TypeAdapter(Role)
-_PORT = TypeAdapter(Annotated[int, Field(strict=True, ge=1, le=65535)])
 
 
 class _Profile(BaseModel):
     """Read the same capability selection and instructions used by the local Codex role."""
 
-    name: str
-    developer_instructions: str
+    name: str = Field(min_length=1)
+    developer_instructions: str = Field(min_length=1)
     tools: frozenset[str] = Field(
+        min_length=1,
         validation_alias=AliasPath(
             "plugins",
             "pysurface@pysurface-local",
             "mcp_servers",
             "pysurface",
             "enabled_tools",
-        )
+        ),
     )
 
 
@@ -44,23 +53,29 @@ class _Connection(BaseModel):
     )
     url: AnyHttpUrl = Field(validation_alias=AliasPath("mcpServers", "pysurface", "url"))
 
+    @field_validator("url")
+    @classmethod
+    def local_builder(cls, url: AnyHttpUrl) -> AnyHttpUrl:
+        """Only the loopback builder supports this plugin's draft handoff."""
+        if (
+            url.host != "127.0.0.1"
+            or url.scheme != "http"
+            or url.username
+            or url.password
+            or url.query is not None
+            or url.fragment is not None
+            or url.port == 0
+            or url.path != "/mcp/"
+        ):
+            raise ValueError("Use the local PySurface builder on 127.0.0.1 at /mcp/.")
+        return url
+
 
 def endpoint(*, port: int | None = None) -> str:
     """Resolve the plugin target, optionally overriding only its local port."""
     url = _Connection.model_validate_json((_PLUGIN / "mcp.json").read_bytes()).url
-    if (
-        url.host != "127.0.0.1"
-        or url.scheme != "http"
-        or url.username
-        or url.password
-        or url.query is not None
-        or url.fragment is not None
-        or url.port == 0
-        or url.path != "/mcp/"
-    ):
-        raise ValueError("Use the local PySurface builder on 127.0.0.1 at /mcp/.")
     if port is not None:
-        return f"{url.scheme}://{url.host}:{_PORT.validate_python(port)}{url.path}"
+        return f"{url.scheme}://{url.host}:{PORT.validate_python(port)}{url.path}"
     return str(url)
 
 
@@ -77,6 +92,7 @@ def _local_client(
     )
 
 
+@validate_call(config=ConfigDict(arbitrary_types_allowed=True, strict=True))
 def build_agent(
     role: Role,
     model: Model | str,
@@ -89,9 +105,10 @@ def build_agent(
     Create a fresh agent per authenticated user. A port override applies only to
     this agent, including the origin it uses when handing off draft links.
     """
-    role = _ROLE.validate_python(role)
     profile = _ROOT / ".codex" / "agents" / f"pysurface-{role}.toml"
     settings = _Profile.model_validate(tomllib.loads(profile.read_text(encoding="utf-8")))
+    if settings.name != f"pysurface_{role}":
+        raise ValueError("The PySurface profile does not match the requested role")
     skill = "author-pysurface" if role == "author" else "review-pysurface"
     instructions = (_PLUGIN / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
     url = endpoint(port=port)

@@ -4,7 +4,7 @@ from collections.abc import Callable, Iterator
 
 from pydantic import BaseModel, JsonValue, TypeAdapter
 
-from .base import Contract, name_of, same_json
+from .base import Contract, Model, name_of, same_json
 from .components import (
     Action,
     Board,
@@ -23,7 +23,7 @@ from .components import (
     Viewer,
 )
 from .query import validate_query
-from .schema import FieldInfo, Manifest
+from .schema import FieldInfo, Manifest, OperationInfo, SourceInfo
 
 _PROPS = TypeAdapter(dict[str, JsonValue])
 
@@ -87,10 +87,21 @@ def validate(
     """Validate bindings and return a compiled manifest with normalized extension props."""
     paths = {r.path for r in manifest.app.navigation}
 
+    def source(model: Model) -> SourceInfo:
+        name = name_of(model)
+        if name not in models:
+            raise ValueError(f"Unknown source {name}")
+        if isinstance(model, type) and models[name] is not model:
+            raise ValueError("Different DTOs share a model name")
+        return manifest.sources[name]
+
+    def operation(name: str) -> OperationInfo:
+        if name not in manifest.operations:
+            raise ValueError(f"Unknown operation {name}")
+        return manifest.operations[name]
+
     def action(a: Action, model: str | None = None) -> None:
-        op = manifest.operations.get(a.operation)
-        if not op:
-            raise ValueError(f"Unknown operation {a.operation}")
+        op = operation(a.operation)
         if model and op.model and op.model != model:
             raise ValueError(f"{a.operation} requires {op.model}")
         if a.bulk != (op.selection == "multiple"):
@@ -112,12 +123,7 @@ def validate(
             ):
                 raise ValueError("Use sibling boards instead of nested boards")
             if node.model:
-                model_name = name_of(node.model)
-                if model_name not in models or (
-                    isinstance(node.model, type) and models[model_name] is not node.model
-                ):
-                    raise ValueError("Unknown board model")
-                validate_query(node.query, manifest.sources[model_name])
+                validate_query(node.query, source(node.model))
         if isinstance(node, Extension):
             if node.name not in extensions:
                 raise ValueError(f"Unknown extension {node.name}")
@@ -128,12 +134,10 @@ def validate(
             for button in node.actions:
                 action(button)
         if isinstance(node, Form):
-            op = manifest.operations.get(node.operation)
-            if not op:
-                raise ValueError(f"Unknown operation {node.operation}")
-            allowed = {field.name for field in op.fields}
-            _unique([c.field for c in node.controls], allowed)
+            op = operation(node.operation)
             inputs = {f.name: f for f in op.fields}
+            allowed = set(inputs)
+            _unique([c.field for c in node.controls], allowed)
             for control in node.controls:
                 info = inputs[control.field]
                 if control.widget not in info.widgets:
@@ -149,16 +153,11 @@ def validate(
             or node.model is None
         ):
             return node
-        name = name_of(node.model)
-        if name not in manifest.sources:
-            raise ValueError(f"Unknown source {name}")
-        if isinstance(node.model, type) and models[name] is not node.model:
-            raise ValueError("Different DTOs share a model name")
-        fields = {f.name: f for f in manifest.sources[name].fields}
+        fields = {f.name: f for f in source(node.model).fields}
         check_bindings(node, fields)
         if isinstance(node, (Table, Inspector)):
             for button in node.actions:
-                action(button, name)
+                action(button, name_of(node.model))
                 if isinstance(node, Table) and button.bulk and node.selection != "multiple":
                     raise ValueError("Bulk actions need multiple selection")
         return node

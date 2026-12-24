@@ -59,6 +59,20 @@ class PluginContract(TestCase):
                 endpoint(port=invalid)
         self.assertEqual(endpoint(), original)
 
+    def test_mismatched_profile_fails_before_connecting(self) -> None:
+        from pysurface import agents
+
+        with tempfile.TemporaryDirectory() as folder:
+            profiles = Path(folder) / ".codex" / "agents"
+            profiles.mkdir(parents=True)
+            author = agents._ROOT / ".codex" / "agents" / "pysurface-author.toml"
+            (profiles / "pysurface-reviewer.toml").write_bytes(author.read_bytes())
+            with (
+                patch.object(agents, "_ROOT", Path(folder)),
+                self.assertRaisesRegex(ValueError, "role"),
+            ):
+                build_agent("reviewer", "test")
+
     def test_local_marketplace_and_skills(self) -> None:
         """Check project-local discovery without installing anything globally."""
         root = Path(__file__).resolve().parents[1]

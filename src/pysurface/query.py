@@ -20,6 +20,7 @@ from .base import MAX_SAFE_INTEGER, Contract, Name, check_wire_numbers, same_jso
 if TYPE_CHECKING:
     from .schema import FieldInfo, SourceInfo
 
+DEFAULT_PAGE_SIZE = 50
 MAX_PAGE_SIZE = 250
 
 # Shared with the browser replica. Python's fromisoformat also accepts week dates,
@@ -76,7 +77,7 @@ class Query(Contract):
     match: Match = "all"
     groups: tuple[Group, ...] = Field(default=(), max_length=8)
     sort: tuple[Sort, ...] = Field(default=(), max_length=4)
-    limit: StrictInt = Field(default=50, ge=1, le=MAX_PAGE_SIZE)
+    limit: StrictInt = Field(default=DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE)
 
     @model_validator(mode="after")
     def distinct(self) -> Self:

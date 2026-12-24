@@ -36,13 +36,7 @@ class LayoutStore(Protocol):
 
 def placement(tile: Placement) -> Placement:
     """Extract only the properties a user can edit."""
-    return Placement(
-        key=tile.key,
-        span=tile.span,
-        height=tile.height,
-        hidden=tile.hidden,
-        collapsed=tile.collapsed,
-    )
+    return Placement.model_validate(tile.model_dump(include=set(Placement.model_fields)))
 
 
 def initial_state(board: Board, *, revision: int = 0) -> BoardState:
@@ -72,14 +66,12 @@ def apply_layout(board: Board, state: BoardState) -> Board:
             board.widgets[index].key != widget.key or placement(widget) != position
         ):
             raise ValueError("Locked widget cannot be changed")
-        if not widget.min_span <= position.span <= widget.max_span:
-            raise ValueError("Width out of bounds")
-        result.append(widget.model_copy(update=position.model_dump()))
-    if all(t.hidden for t in result):
-        raise ValueError("Keep at least one widget visible")
-    if board.model is None and state.query != board.query:
-        raise ValueError("No data source on this board")
-    return board.model_copy(update={"widgets": tuple(result), "query": state.query})
+        # Keep Python model references in content. Let the same Tile and Board
+        # validators check edits and initial declarations, including span limits.
+        result.append({**dict(widget), **position.model_dump()})
+    return Board.model_validate(
+        {**dict(board), "widgets": result, "query": state.query.model_dump()}
+    )
 
 
 class SQLiteLayouts:

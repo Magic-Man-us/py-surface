@@ -3,7 +3,7 @@
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, WithJsonSchema
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, TypeAdapter, WithJsonSchema
 
 MAX_SAFE_INTEGER = 2**53 - 1
 
@@ -47,6 +47,8 @@ class Contract(BaseModel):
 
 _NAME_PATTERN = r"^[A-Za-z_][A-Za-z0-9_-]*$"
 type Name = Annotated[str, Field(pattern=_NAME_PATTERN)]
+NAME = TypeAdapter(Name)
+PORT = TypeAdapter(Annotated[int, Field(strict=True, ge=1, le=65535)])
 type Label = Annotated[str, Field(min_length=1, pattern=r"\S")]
 type Path = Annotated[str, Field(pattern=r"^/[a-zA-Z0-9_/-]*$")]
 type Tone = Literal["neutral", "positive", "warning", "danger", "info"]

@@ -8,7 +8,7 @@ from fastapi import Request
 from pydantic import BaseModel, TypeAdapter
 from starlette.concurrency import run_in_threadpool
 
-from .base import Contract, Name, check_wire_numbers
+from .base import NAME, Contract, check_wire_numbers
 from .query import QueryRequest, QueryResult, Row, evaluate
 from .schema import Command, OperationInfo, Result, SourceInfo, describe
 
@@ -75,7 +75,7 @@ def source[T: BaseModel](
     selection checks always use reader. A page returns one window with an exact total.
     """
     name = model.__name__
-    TypeAdapter(Name).validate_python(name)
+    NAME.validate_python(name)
     info = SourceInfo(key=key, live=watch is not None, fields=describe(model, output=True))
     if key not in {f.name for f in info.fields}:
         raise ValueError(f"{name} has no key {key}")
@@ -122,7 +122,7 @@ def operation[T: BaseModel](
     bulk: bool = False,
 ) -> Operation:
     """Define one authorized command. Supply model for selection-bound actions."""
-    TypeAdapter(Name).validate_python(name)
+    NAME.validate_python(name)
     if inputs.model_config.get("extra") != "forbid":
         raise ValueError("Command input must forbid extra fields")
     if bulk and model is None:

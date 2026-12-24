@@ -188,3 +188,15 @@ def test_command_line(tmp_path: Path) -> None:
             assert run.call_count == (0 if mode == "check" else 1)
     with patch("sys.argv", ["pysurface", "check", "fail"]), pytest.raises(SystemExit):
         main()
+
+
+@pytest.mark.parametrize("port", ["0", "-1", "65536"])
+def test_invalid_port_cannot_create_a_project(tmp_path: Path, port: str) -> None:
+    path = tmp_path / "untouched.json"
+    with (
+        patch("sys.argv", ["pysurface", "builder", str(path), "--port", port]),
+        pytest.raises(SystemExit) as error,
+    ):
+        main()
+    assert error.value.code == 2
+    assert not path.exists()

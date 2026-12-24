@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 from playwright.async_api import CDPSession, Locator, Page, Route, async_playwright
 
-from ..base import Contract
+from ..base import PORT, Contract
 
 _NAME_LIMIT = 256
 _CONTROL_LIMIT = 120
@@ -239,16 +239,17 @@ class _Tab:
 def local_origin(origin: str) -> str:
     """Validate and normalize the same loopback origin during setup and launch."""
     match = re.fullmatch(r"http://127\.0\.0\.1:([1-9][0-9]{0,4})/?", origin)
-    if not match or int(match[1]) > 65535:
+    if not match:
         raise ValueError("Choose a local origin of the form http://127.0.0.1:PORT")
-    return origin.rstrip("/").removesuffix(":80")
+    PORT.validate_python(int(match[1]))
+    return origin.rstrip("/")
 
 
 class BrowserSession:
     """Own one temporary browser. Start once, navigate explicitly, close on shutdown."""
 
     def __init__(self, origin: str) -> None:
-        self._origin = local_origin(origin)
+        self._origin = local_origin(origin).removesuffix(":80")
         self._lock = asyncio.Lock()
         self._resources = AsyncExitStack()
         self._tab: _Tab | None = None

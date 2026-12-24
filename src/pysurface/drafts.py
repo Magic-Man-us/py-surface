@@ -16,7 +16,7 @@ from pydantic import Field, StrictBool, StrictInt, StrictStr, field_validator
 from .base import MAX_SAFE_INTEGER, Contract, check_wire_numbers
 from .components import Definition
 from .layouts import BoardState
-from .query import Query
+from .query import DEFAULT_PAGE_SIZE, Query
 from .storage import transaction
 
 
@@ -32,7 +32,7 @@ class InspectorEdit(Contract):
 class PendingQuery(Query):
     """The row count may be temporarily empty or invalid before Run query."""
 
-    limit: int = Field(default=50, ge=-MAX_SAFE_INTEGER, le=MAX_SAFE_INTEGER)
+    limit: StrictInt = Field(default=DEFAULT_PAGE_SIZE, ge=-MAX_SAFE_INTEGER, le=MAX_SAFE_INTEGER)
 
 
 class BoardEdit(Contract):

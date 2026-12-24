@@ -13,7 +13,7 @@ from .browser import local_origin
 
 def configure(project: Path, origin: str) -> Path:
     """Add only the local browser QA entry. Preserve all other project settings."""
-    local_origin(origin)
+    origin = local_origin(origin)
     args = ["-I", "-m", "pysurface.qa.cli", "--origin", origin]
     block = (
         "[mcp_servers.pysurface_qa]\n"
