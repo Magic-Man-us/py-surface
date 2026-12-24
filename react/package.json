@@ -1,0 +1,61 @@
+{
+  "name": "@pysurface/react",
+  "version": "0.11.0",
+  "description": "React renderer for PySurface",
+  "type": "module",
+  "files": [
+    "dist",
+    "style.css.d.ts"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": {
+      "types": "./style.css.d.ts",
+      "default": "./dist/style.css"
+    }
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "test": "node --test tests.mjs",
+    "generate": "cd .. && uv run --inexact python -m scripts.generate && cd react && openapi-typescript src/generated/openapi.json -o src/generated/api.ts --default-non-nullable",
+    "check": "tsc --noEmit",
+    "build": "npm run check && vite build && tsc -p tsconfig.lib.json && vite build --mode shell",
+    "format": "prettier --write src/builder/* src/*.ts src/*.tsx src/*.css *.ts *.json *.mjs --ignore-path .prettierignore",
+    "dev": "vite",
+    "prepack": "npm run build",
+    "predev": "node validator.mjs",
+    "precheck": "node validator.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18.3 <20",
+    "react-dom": ">=18.3 <20"
+  },
+  "dependencies": {
+    "@dagrejs/dagre": "^3.1.5",
+    "@tanstack/react-query": "^5.90.0",
+    "diff": "^9.0.0",
+    "lucide-react": "^0.577.0",
+    "openapi-fetch": "^0.15.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "ajv": "^8.17.1",
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "openapi-typescript": "^7.12.0",
+    "prettier": "^3.7.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0"
+  }
+}

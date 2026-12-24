@@ -1,0 +1,80 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pysurface"
+version = "0.11.0"
+description = "Compose typed interfaces in Python and render them in React."
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.12,<3",
+    "fastapi>=0.120,<1",
+    "filelock>=3.15.1,<4",
+    "uvicorn>=0.34,<1",
+]
+readme = "README.md"
+
+[project.scripts]
+pysurface-qa = "pysurface.qa.cli:main"
+pysurface = "pysurface.cli:main"
+
+[project.optional-dependencies]
+qa = ["pysurface[mcp]", "playwright>=1.51,<2"]
+projection = ["projection-kit[client]>=0.7,<0.8"]
+mcp = [
+    "fastmcp-slim[server,client]>=4.2.11,<5",
+    "httpx2>=2.5,<3",
+]
+agents = [
+    "pysurface[mcp]",
+    "pydantic-ai-slim[mcp]==2.84.0",
+]
+
+[dependency-groups]
+dev = ["hatchling", "httpx", "pytest", "pytest-cov", "mypy", "ruff", "playwright"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["hatch_build.py", "src", "scripts", "tests"]
+
+[tool.pydantic-mypy]
+init_typed = true
+init_forbid_extra = true
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["I","UP","B"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.hatch.build]
+artifacts = ["src/pysurface/static/**"]
+include = [
+    "/src/pysurface",
+    "/.agents/plugins/marketplace.json",
+    "/.codex/agents/pysurface-*.toml",
+    "/plugins/pysurface/mcp.json",
+    "/plugins/pysurface/plugin.json",
+    "/plugins/pysurface/skills/*/SKILL.md",
+]
+
+[tool.hatch.build.hooks.custom]
+path = "hatch_build.py"
+
+[tool.hatch.build.targets.sdist]
+artifacts = ["hatch_build.py", "/README.md", "THIRD_PARTY_NOTICES.txt", "src/pysurface/static/**"]
+
+[tool.hatch.build.targets.wheel]
+dev-mode-dirs = ["src"]
+
+[tool.hatch.build.targets.wheel.sources]
+"src" = ""
+".codex" = "pysurface/agents/.codex"
+".agents" = "pysurface/agents/.agents"
+"plugins" = "pysurface/agents/plugins"

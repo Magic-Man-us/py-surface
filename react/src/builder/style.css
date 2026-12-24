@@ -1,0 +1,347 @@
+.pysurface-builder {
+  --pysurface-builder-line: #2b3546;
+  --pysurface-builder-panel: #151b26;
+  --pysurface-builder-accent: #8ce5ce;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 480px;
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+  color: #e8eef7;
+  background: #0d111a;
+  color-scheme: dark;
+}
+.pysurface-builder :where(.pysurface-builder-header, .pysurface-builder-left, .pysurface-builder-inspector, .pysurface-builder-stage > .pysurface-builder-row, .pysurface-builder-add) {
+  box-sizing: border-box;
+}
+.pysurface-builder :where(.pysurface-builder-header, .pysurface-builder-left, .pysurface-builder-inspector) * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.pysurface-builder-header,
+.pysurface-builder-row,
+.pysurface-builder-header strong,
+.pysurface-builder-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pysurface-builder-header,
+.pysurface-builder-row {
+  justify-content: space-between;
+}
+.pysurface-builder-header {
+  padding: 12px 20px;
+  background: var(--pysurface-builder-panel);
+  border-bottom: 1px solid var(--pysurface-builder-line);
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.pysurface-builder-header strong {
+  font-size: 16px;
+  letter-spacing: -0.4px;
+}
+.pysurface-builder-header strong svg {
+  color: var(--pysurface-builder-accent);
+}
+.pysurface-builder-filename {
+  font-family: ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+.pysurface-builder-header > small {
+  margin-left: auto;
+}
+.pysurface-builder
+  :where(.pysurface-builder-header, .pysurface-builder-left, .pysurface-builder-inspector, .pysurface-builder-stage > .pysurface-builder-row)
+  :is(small, .pysurface-builder-filename) {
+  color: #acbbcd;
+  font-size: 12px;
+}
+.pysurface-builder-actions {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pysurface-builder
+  :where(.pysurface-builder-header, .pysurface-builder-left, .pysurface-builder-inspector, .pysurface-builder-stage > .pysurface-builder-row)
+  :is(button, a),
+.pysurface-builder-add {
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  font: 500 13px/1.4 system-ui;
+  border-radius: 7px;
+  padding: 7px 9px;
+  text-decoration: none;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.pysurface-builder
+  :where(.pysurface-builder-header, .pysurface-builder-left, .pysurface-builder-inspector, .pysurface-builder-stage > .pysurface-builder-row)
+  :is(button, a):hover:not(:disabled) {
+  background: #283748;
+}
+.pysurface-builder
+  :where(.pysurface-builder-header, .pysurface-builder-left, .pysurface-builder-inspector, .pysurface-builder-stage > .pysurface-builder-row)
+  button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.pysurface-builder :where(.pysurface-builder-header, .pysurface-builder-inspector) button.pysurface-builder-primary {
+  color: #092f29;
+  background: var(--pysurface-builder-accent);
+  font-weight: 650;
+  padding: 8px 14px;
+}
+.pysurface-builder :where(.pysurface-builder-header, .pysurface-builder-inspector) button.pysurface-builder-primary:hover:not(:disabled) {
+  background: #b0f4df;
+}
+.pysurface-builder-workspace {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) 285px;
+  min-height: 0;
+  flex: 1;
+}
+.pysurface-builder-workspace > aside {
+  background: var(--pysurface-builder-panel);
+  overflow: auto;
+  padding: 16px;
+}
+.pysurface-builder-left {
+  border-right: 1px solid var(--pysurface-builder-line);
+}
+.pysurface-builder-inspector {
+  border-left: 1px solid var(--pysurface-builder-line);
+}
+.pysurface-builder :is(.pysurface-builder-inspector, .pysurface-builder-left) fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+.pysurface-builder :is(.pysurface-builder-inspector, .pysurface-builder-left) h2 {
+  margin: 0;
+  padding: 8px 0;
+  font-size: 12px;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: #b3c1d4;
+}
+.pysurface-builder-left fieldset > .pysurface-builder-row {
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px solid var(--pysurface-builder-line);
+}
+.pysurface-builder-left .pysurface-builder-item {
+  flex: 1;
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.pysurface-builder-left .pysurface-builder-item small {
+  margin-left: auto;
+}
+.pysurface-builder-item svg {
+  flex: none;
+}
+.pysurface-builder-left .pysurface-builder-item[aria-pressed="true"] {
+  background: #203835;
+  color: var(--pysurface-builder-accent);
+}
+.pysurface-builder-branch {
+  padding-left: 9px;
+  border-left: 1px solid #334153;
+  margin-left: 7px;
+}
+.pysurface-builder-branch .pysurface-builder-actions button {
+  padding: 5px;
+}
+.pysurface-builder-fields {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+}
+.pysurface-builder-fields :is(label, details[open]) {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: #bfcbda;
+}
+.pysurface-builder-fields details[open] {
+  gap: 13px;
+}
+.pysurface-builder-fields summary {
+  cursor: pointer;
+  color: #eff4fa;
+  font-weight: 600;
+}
+.pysurface-builder-fields .pysurface-builder-check {
+  display: flex;
+  align-items: center;
+}
+.pysurface-builder-fields :is(input:not([type="checkbox"]), select, textarea) {
+  background: #0f1520;
+  border-radius: 6px;
+  border: 1px solid #384458;
+  color: #f3f6fa;
+  font: inherit;
+  width: 100%;
+  padding: 9px;
+  resize: vertical;
+}
+.pysurface-builder-fields textarea.pysurface-builder-code {
+  font:
+    12px/1.55 ui-monospace,
+    monospace;
+}
+.pysurface-builder-fields .pysurface-builder-actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--pysurface-builder-panel);
+  padding-block: 9px;
+}
+.pysurface-builder-error,
+.pysurface-builder-fields [role="alert"] {
+  color: #ffd7d9;
+  background: #48282e;
+  padding: 10px 20px;
+  max-height: 140px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.pysurface-builder-stage {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 22px 24px;
+  overflow: auto;
+  background:
+    radial-gradient(#303946 1px, transparent 1px) 0 0 / 16px 16px,
+    #0e131d;
+}
+.pysurface-builder-stage > .pysurface-builder-row {
+  margin-bottom: 7px;
+}
+.pysurface-builder-canvas {
+  position: relative;
+  border: 1px solid #394659;
+  border-radius: 11px;
+  overflow: auto;
+  flex: 1;
+  min-height: 330px;
+  background: var(--pysurface-builder-panel);
+  color-scheme: light;
+}
+.pysurface-builder-canvas .pysurface {
+  min-height: 100%;
+}
+.pysurface-builder-canvas .pysurface-header {
+  gap: 12px;
+  padding: 12px 20px;
+}
+.pysurface-builder-canvas .pysurface main {
+  padding: 22px;
+}
+.pysurface-builder-add {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--pysurface-builder-accent);
+  border: 1px dashed #5b9189;
+  background: #162828;
+  padding: 13px 24px;
+  white-space: nowrap;
+}
+.pysurface-builder-wide .pysurface-builder-workspace {
+  grid-template-columns: 1fr;
+}
+.pysurface-builder-wide .pysurface-builder-workspace > aside {
+  display: none;
+}
+@media (max-width: 1050px) {
+  .pysurface-builder-workspace {
+    grid-template-columns: 188px minmax(0, 1fr) 250px;
+  }
+  .pysurface-builder-stage {
+    padding: 6px 10px 12px;
+  }
+  .pysurface-builder-workspace > aside {
+    padding: 10px;
+  }
+}
+@media (max-width: 790px) {
+  .pysurface-builder {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .pysurface-builder-workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .pysurface-builder-workspace > aside {
+    overflow: visible;
+  }
+  .pysurface-builder-inspector {
+    order: -1;
+  }
+  .pysurface-builder-canvas {
+    flex: none;
+  }
+  .pysurface-builder-header > small {
+    margin-left: 0;
+  }
+  .pysurface-builder-add {
+    top: 78%;
+  }
+}
+
+.pysurface-builder-fields details[open] > label {
+  margin-top: 11px;
+}
+.pysurface-builder-inspector .pysurface-builder-code {
+  tab-size: 2;
+}
+.pysurface-builder-inspector:has([name="title"]) .pysurface-builder-fields details {
+  padding-top: 6px;
+}
+.pysurface-builder [data-theme="system"] {
+  color-scheme: light dark;
+}
+.pysurface-builder-recovery {
+  max-height: 22vh;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.pysurface-builder-recovery .pysurface-builder-header {
+  background: #182b31;
+  padding-block: 8px;
+}
+.pysurface-builder-recovery:has(.pysurface-builder-review) {
+  max-height: 48vh;
+}
+.pysurface-builder-recovery a {
+  color: var(--pysurface-builder-accent);
+}
+.pysurface-builder-review {
+  padding: 12px 18px;
+  background: var(--pysurface-builder-panel);
+}
+.pysurface-builder-diff {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 10px;
+  font: 13px/1.5 monospace;
+}
+.pysurface-builder-diff [data-tone="positive"] {
+  background: #13362f;
+  color: #b1f3da;
+}
+.pysurface-builder-diff [data-tone="danger"] {
+  background: #441f31;
+  color: #ffd2da;
+}

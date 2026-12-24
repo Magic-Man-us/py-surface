@@ -1,0 +1,12 @@
+name = "pysurface_author"
+description = "Build a validated draft of a requested PySurface change."
+developer_instructions = """
+Use the author-pysurface skill and only the connected PySurface design tools. Stay within the requested scope. The person using the builder owns the save decision.
+"""
+sandbox_mode = "read-only"
+
+[features]
+shell_tool = false
+
+[plugins."pysurface@pysurface-local".mcp_servers.pysurface]
+enabled_tools = ["describe_pysurface", "inspect_project", "validate_pysurface", "propose_pysurface"]

@@ -1,0 +1,798 @@
+.pysurface {
+  color-scheme: light;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  font:
+    var(--pysurface-text, 0.875rem)/1.5 Inter,
+    ui-sans-serif,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
+  --hover: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+:is(.pysurface, .pysurface .pysurface-inherit, .pysurface main)[data-theme="dark"] {
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :is(.pysurface, .pysurface .pysurface-inherit, .pysurface main)[data-theme="system"] {
+    color-scheme: dark;
+  }
+}
+.pysurface {
+  --bg: light-dark(#f5f7fa, #0d111a);
+  --surface: light-dark(white, #151b28);
+  --text: light-dark(#172137, #f3f6fc);
+  --muted: light-dark(#53627a, #a0adc1);
+  --line: light-dark(#dce2ec, #2b3445);
+  --accent: light-dark(#365bd5, #89a6ff);
+  --positive: light-dark(#04795a, #56d7ad);
+  --warning: light-dark(#985006, #f2b664);
+  --danger: light-dark(#bd2f52, #ff8b9f);
+  --info: var(--accent);
+}
+.pysurface * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.pysurface :is(h1, h2, h3, p, dl, dd, ol, pre) {
+  margin: 0;
+}
+.pysurface h1 {
+  font-size: var(--pysurface-title, calc(var(--pysurface-text, 0.875rem) * 30 / 14));
+  letter-spacing: -0.035em;
+  margin: 8px 0 20px;
+  line-height: 1.2;
+}
+.pysurface h2 {
+  font-size: var(--pysurface-title, calc(var(--pysurface-text, 0.875rem) * 16 / 14));
+  font-weight: 630;
+  letter-spacing: -0.02em;
+  grid-column: 1/-1;
+}
+.pysurface h3 {
+  font-size: calc(var(--pysurface-text, 0.875rem) * 14 / 14);
+}
+.pysurface :is(small, .muted, dt, footer, .pysurface-description, kbd) {
+  color: var(--muted);
+}
+.pysurface small,
+.pysurface footer {
+  font-size: calc(var(--pysurface-text, 0.875rem) * 12 / 14);
+}
+.pysurface-description {
+  margin: -14px 0 22px !important;
+}
+.pysurface main {
+  max-width: 1450px;
+  margin: auto;
+  padding: 26px clamp(16px, 4vw, 60px) 64px;
+}
+.pysurface a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.pysurface nav,
+.pysurface-tools,
+.pysurface-header,
+.pysurface-header strong,
+.pysurface-bar,
+.pysurface-crumb,
+.pysurface-theme,
+.pysurface-search,
+.pysurface-steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pysurface-header {
+  padding: 0 clamp(16px, 4vw, 60px);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  gap: 32px;
+  min-height: 66px;
+}
+.pysurface-header strong {
+  font-size: calc(var(--pysurface-text, 0.875rem) * 17 / 14);
+  letter-spacing: -0.03em;
+}
+.pysurface-header strong svg {
+  color: var(--accent);
+}
+.pysurface-header > .pysurface-tools {
+  margin-left: auto;
+}
+.pysurface nav a {
+  color: var(--muted);
+  padding: 9px 12px;
+  border-radius: 7px;
+  font-weight: 550;
+  font-size: calc(var(--pysurface-text, 0.875rem) * 13 / 14);
+}
+.pysurface nav a:is([aria-current], :hover) {
+  background: var(--hover);
+  color: var(--accent);
+}
+.pysurface nav:is(.sidebar, .menu),
+.pysurface dialog nav {
+  display: grid;
+  gap: 3px;
+}
+.pysurface .breadcrumbs a + a:before {
+  content: "/";
+  margin-right: 12px;
+  color: var(--muted);
+}
+.pysurface-crumb {
+  gap: 5px;
+  font-weight: 500;
+}
+.pysurface-bar {
+  justify-content: space-between;
+}
+.pysurface-stack,
+.pysurface-card,
+.pysurface-list,
+.pysurface-field,
+.pysurface dialog[open] {
+  display: grid;
+  gap: var(--pysurface-gap, 16px);
+  align-content: start;
+}
+.pysurface-split {
+  grid-template-columns: minmax(0, 2.1fr) minmax(280px, 1fr);
+  align-items: start;
+}
+.pysurface-sidebar {
+  grid-template-columns: 210px minmax(0, 1fr);
+}
+.pysurface-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pysurface-container {
+  max-width: 650px;
+  width: 100%;
+  margin: auto;
+}
+.pysurface-card,
+.pysurface dialog {
+  background: var(--surface);
+  color: var(--text);
+  padding: calc(var(--pysurface-gap, 16px) + 4px);
+  border: 1px solid var(--line);
+  border-radius: var(--pysurface-radius, 13px);
+  box-shadow: 0 2px 4px #08112a04;
+}
+.pysurface-card .pysurface-card {
+  box-shadow: none;
+}
+.pysurface dialog {
+  width: min(90vw, 560px);
+  max-height: 90dvh;
+}
+.pysurface dialog.drawer {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: none;
+  border-radius: 0;
+}
+.pysurface dialog::backdrop {
+  background: #080d1880;
+}
+.pysurface :is(button, input, select, textarea, .pysurface-search, .pysurface-theme) {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 8px 11px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(var(--pysurface-text, 0.875rem) * 13 / 14);
+  max-width: 100%;
+}
+.pysurface button,
+.pysurface summary,
+.pysurface select {
+  cursor: pointer;
+}
+.pysurface button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 550;
+  line-height: 1.4;
+}
+.pysurface :is(.pysurface-search, .pysurface-theme) {
+  padding: 0 10px;
+  color: var(--muted);
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+.pysurface :is(.pysurface-search, .pysurface-theme) > :is(input, select) {
+  padding-inline: 3px;
+  border: none;
+}
+.pysurface svg {
+  flex: none;
+}
+.pysurface
+  :is(
+    button:hover:not(:disabled),
+    button[aria-pressed="true"],
+    tr[data-active="true"],
+    tr[tabindex]:hover
+  ) {
+  background: var(--hover);
+  color: var(--accent);
+}
+.pysurface :is(button:disabled) {
+  opacity: 0.48;
+  cursor: default;
+}
+.pysurface :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pysurface button.primary {
+  color: #fff;
+}
+.pysurface
+  :is(
+    [data-tone="positive"],
+    [data-tone="warning"],
+    [data-tone="danger"],
+    [data-tone="info"]
+  ) {
+  color: var(--tone);
+}
+.pysurface [data-tone="positive"] {
+  --tone: var(--positive);
+}
+.pysurface [data-tone="warning"] {
+  --tone: var(--warning);
+}
+.pysurface [data-tone="danger"] {
+  --tone: var(--danger);
+}
+.pysurface [data-tone="info"] {
+  --tone: var(--info);
+}
+.pysurface [data-tone="neutral"] {
+  --tone: var(--muted);
+}
+.pysurface :is(.pysurface-pill, .pysurface-steps li, .pysurface-message, button[data-tone]) {
+  background: color-mix(in srgb, var(--tone, var(--muted)) 11%, var(--surface));
+}
+.pysurface-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  padding: 3px 9px;
+  border-radius: 16px;
+  font-weight: 550;
+  font-size: calc(var(--pysurface-text, 0.875rem) * 12 / 14);
+  white-space: nowrap;
+}
+.pysurface-pill[data-tone]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.pysurface .avatar {
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.pysurface-metric {
+  gap: 5px;
+  color: var(--muted);
+  font-size: calc(var(--pysurface-text, 0.875rem) * 13 / 14);
+  font-weight: 500;
+  padding-block: 16px;
+}
+.pysurface-metric strong {
+  font-size: calc(var(--pysurface-text, 0.875rem) * 29 / 14);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+.pysurface-metric small {
+  margin-left: 5px;
+  letter-spacing: normal;
+}
+.pysurface-scroll,
+.pysurface pre,
+.pysurface-board {
+  overflow: auto;
+}
+.pysurface table {
+  border-collapse: collapse;
+  width: 100%;
+  white-space: nowrap;
+  text-align: left;
+  font-size: calc(var(--pysurface-text, 0.875rem) * 13 / 14);
+}
+.pysurface :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 10px;
+}
+.pysurface th {
+  background: var(--bg);
+  color: var(--muted);
+  font-size: calc(var(--pysurface-text, 0.875rem) * 12 / 14);
+}
+.pysurface th button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+.pysurface tr[tabindex] {
+  cursor: pointer;
+}
+.pysurface .compact td {
+  padding-block: 5px;
+}
+.pysurface dl > div {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr;
+  gap: 10px;
+  padding-block: 9px;
+  border-bottom: 1px solid var(--line);
+  font-size: calc(var(--pysurface-text, 0.875rem) * 13 / 14);
+}
+.pysurface dd {
+  text-align: right;
+}
+.pysurface :is(.numeric, td, strong) {
+  font-variant-numeric: tabular-nums;
+}
+.pysurface summary {
+  font-size: calc(var(--pysurface-text, 0.875rem) * 13 / 14);
+  color: var(--muted);
+  padding: 4px 0;
+}
+.pysurface details[open] > summary {
+  margin-bottom: 10px;
+}
+.pysurface-chart {
+  gap: 10px;
+}
+.pysurface-chart svg:not(.pysurface-graph) {
+  width: 100%;
+  max-height: 230px;
+  cursor: pointer;
+}
+.pysurface-chart text {
+  fill: var(--muted);
+  font-size: calc(var(--pysurface-text, 0.875rem) * 11 / 14);
+}
+.pysurface-heat,
+.pysurface-edges,
+.pysurface-pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.pysurface-pie [role="img"] {
+  width: min(45%, 220px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.pysurface-pie section {
+  display: grid;
+  gap: 5px;
+}
+.pysurface-pie i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.pysurface-steps {
+  list-style: none;
+  padding: 0;
+}
+.pysurface-steps li,
+.pysurface-message,
+.pysurface-skeleton {
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+.pysurface-steps.pipeline li {
+  flex: 1;
+  min-width: 110px;
+}
+.pysurface progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.pysurface .pysurface-board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(230px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.pysurface-board section {
+  background: var(--bg);
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  border-radius: 9px;
+}
+.pysurface button.pysurface-item {
+  display: grid;
+  justify-content: stretch;
+  text-align: left;
+  gap: 3px;
+  padding: 14px;
+}
+.pysurface .chat button:nth-child(odd) {
+  justify-self: end;
+  background: var(--hover);
+}
+.pysurface :is(.history, .timeline) button {
+  border-width: 0 0 0 3px;
+  border-color: var(--accent);
+}
+.pysurface .tree details {
+  margin-left: 16px;
+}
+.pysurface-field {
+  gap: 6px;
+  font-size: calc(var(--pysurface-text, 0.875rem) * 13 / 14);
+  font-weight: 520;
+}
+.pysurface input[type="checkbox"] {
+  justify-self: start;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.pysurface textarea {
+  resize: vertical;
+}
+.pysurface :is(.mono, .logs, pre, code, kbd) {
+  font-family: ui-monospace, monospace;
+}
+.pysurface pre {
+  white-space: pre-wrap;
+  padding: 14px;
+  background: var(--bg);
+  border-radius: 8px;
+  font-size: calc(var(--pysurface-text, 0.875rem) * 13 / 14);
+}
+.pysurface .terminal pre {
+  background: #0a1018;
+  color: #91e3bc;
+}
+.pysurface-toast {
+  display: flex;
+  gap: var(--pysurface-gap, 16px);
+  align-items: center;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  max-width: 90vw;
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: 0 6px 45px #0002;
+  border: 1px solid var(--line);
+  padding: 12px 16px;
+}
+.pysurface-skeleton {
+  background: var(--hover);
+}
+.pysurface hr {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+}
+@media (max-width: 1000px) {
+  .pysurface-header {
+    gap: 10px;
+    padding-block: 12px;
+  }
+  .pysurface-header nav {
+    order: 3;
+    width: 100%;
+    overflow: auto;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .pysurface-header nav a {
+    flex: none;
+  }
+  .pysurface-split {
+    grid-template-columns: 1fr;
+  }
+  .pysurface-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 640px) {
+  .pysurface-header strong {
+    font-size: calc(var(--pysurface-text, 0.875rem) * 14 / 14);
+    gap: 5px;
+  }
+  .pysurface-header kbd {
+    display: none;
+  }
+  .pysurface-header .pysurface-tools {
+    gap: 5px;
+  }
+  .pysurface-header button,
+  .pysurface .pysurface-theme {
+    padding-inline: 6px;
+  }
+  .pysurface .pysurface-grid,
+  .pysurface-sidebar {
+    grid-template-columns: 1fr !important;
+  }
+  .pysurface .pysurface-grid:has(> .pysurface-metric:only-of-type),
+  .pysurface .pysurface-grid:has(> .pysurface-metric:nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .pysurface-card {
+    padding: 14px;
+  }
+  .pysurface-stack {
+    gap: 12px;
+  }
+  .pysurface main {
+    padding-top: 16px;
+  }
+  .pysurface-tools {
+    gap: 7px;
+  }
+  .pysurface dl > div {
+    font-size: calc(var(--pysurface-text, 0.875rem) * 12 / 14);
+  }
+}
+.pysurface [role="tab"][aria-selected="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--hover);
+}
+.pysurface table th button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: calc(var(--pysurface-text, 0.875rem) * 12 / 14);
+  color: var(--muted);
+}
+.pysurface .pysurface-theme select,
+.pysurface .pysurface-search input {
+  border: none;
+  background: transparent;
+}
+.pysurface-chart .pysurface-graph text {
+  fill: var(--text);
+  font-size: calc(var(--pysurface-text, 0.875rem) * 13 / 14);
+}
+.pysurface-graph {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: auto;
+}
+.pysurface-chart details button {
+  margin: 3px;
+}
+.pysurface .diff pre div {
+  padding-inline: 6px;
+}
+.pysurface .diff pre [data-tone="positive"],
+.pysurface .diff pre [data-tone="danger"] {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.pysurface .pysurface-heatmap td,
+.pysurface .pysurface-heatmap th {
+  font-size: calc(var(--pysurface-text, 0.875rem) * 12 / 14);
+  text-align: center;
+  padding: 6px;
+}
+.pysurface .pysurface-heatmap button {
+  width: 100%;
+  padding: 5px;
+}
+
+.pysurface-inherit:not([data-theme]) {
+  display: contents;
+}
+:is(.pysurface, .pysurface .pysurface-inherit, .pysurface main)[data-accent="violet"] {
+  --accent: light-dark(#6945b3, #bba5ff);
+}
+:is(.pysurface, .pysurface .pysurface-inherit, .pysurface main)[data-accent="teal"] {
+  --accent: light-dark(#006e68, #60dbcf);
+}
+:is(.pysurface, .pysurface .pysurface-inherit, .pysurface main)[data-accent="amber"] {
+  --accent: var(--warning);
+}
+:is(.pysurface, .pysurface .pysurface-inherit, .pysurface main)[data-accent="rose"] {
+  --accent: var(--danger);
+}
+:is(.pysurface, .pysurface .pysurface-inherit, .pysurface main)[data-radius="square"] {
+  --pysurface-radius: 2px;
+}
+:is(.pysurface, .pysurface .pysurface-inherit, .pysurface main)[data-radius="round"] {
+  --pysurface-radius: 22px;
+}
+.pysurface .pysurface-markdown {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.pysurface .pysurface-markdown :is(p, ul, ol, h1, h2, h3, h4, blockquote, pre, table) {
+  margin: 0 0 0.7em;
+}
+.pysurface .pysurface-markdown :last-child {
+  margin-bottom: 0;
+}
+.pysurface .pysurface-markdown :is(h1, h2, h3, h4) {
+  line-height: 1.25;
+  font-weight: 650;
+}
+.pysurface .pysurface-markdown h1 {
+  font-size: var(--pysurface-title, 1.8em);
+}
+.pysurface .pysurface-markdown h2 {
+  font-size: var(--pysurface-title, 1.5em);
+}
+.pysurface .pysurface-markdown h3 {
+  font-size: var(--pysurface-title, 1.2em);
+}
+.pysurface .pysurface-markdown code {
+  background: var(--hover);
+  padding: 0.14em 0.36em;
+  border-radius: 4px;
+}
+.pysurface .pysurface-markdown pre code {
+  padding: 0;
+  background: none;
+}
+.pysurface .pysurface-markdown blockquote {
+  border-inline-start: 3px solid var(--accent);
+  padding-inline: 1em;
+  color: var(--muted);
+}
+.pysurface .pysurface-markdown a {
+  text-decoration: underline;
+}
+.pysurface .pysurface-markdown .task-list-item {
+  list-style: none;
+}
+.pysurface .pysurface-markdown input[type="checkbox"] {
+  vertical-align: middle;
+}
+.pysurface [hidden] {
+  display: none !important;
+}
+.pysurface-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.pysurface-editor {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+.pysurface-query-builder fieldset {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  gap: 10px;
+}
+.pysurface-query-builder legend {
+  color: var(--muted);
+}
+.pysurface-query-builder input[type="number"] {
+  width: 6em;
+}
+.pysurface-predicate :is(input, select) {
+  flex: 1 1 10rem;
+}
+.pysurface-widget-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--pysurface-gap, 16px);
+  align-items: start;
+}
+.pysurface-tile {
+  overflow: auto;
+}
+.pysurface-tile[data-target="true"] {
+  outline: 2px solid var(--accent);
+  background: var(--hover);
+}
+.pysurface-tile .pysurface-bar > div > h2 {
+  font-size: var(--pysurface-title, 1.15em);
+}
+.pysurface-tile > .pysurface-bar button {
+  padding: 6px;
+  color: var(--muted);
+}
+.pysurface-tile-body > .pysurface-card,
+.pysurface-tile-body > .pysurface-inherit > .pysurface-card {
+  border: 0;
+  padding: 0;
+}
+.pysurface-grip {
+  touch-action: none;
+  cursor: grab;
+  color: var(--muted);
+  display: flex;
+  padding: 6px 2px;
+  user-select: none;
+}
+.pysurface-grip:active {
+  cursor: grabbing;
+}
+.pysurface-query-builder strong,
+.pysurface-grip:hover {
+  color: var(--accent);
+}
+@media (max-width: 800px) {
+  .pysurface-tile {
+    grid-column: span 12 !important;
+  }
+  .pysurface-query-builder .pysurface-tools {
+    gap: 6px;
+  }
+}
+
+.pysurface-data > .pysurface-tools:empty {
+  display: none;
+}
+.pysurface button.primary {
+  background: var(--solid, #365bd5);
+}
+:is(.pysurface, .pysurface .pysurface-inherit, .pysurface main)[data-accent="violet"] {
+  --solid: #6945b3;
+}
+:is(.pysurface, .pysurface .pysurface-inherit, .pysurface main)[data-accent="teal"] {
+  --solid: #006e68;
+}
+:is(.pysurface, .pysurface .pysurface-inherit, .pysurface main)[data-accent="amber"] {
+  --solid: #985006;
+}
+:is(.pysurface, .pysurface .pysurface-inherit, .pysurface main)[data-accent="rose"] {
+  --solid: #bd2f52;
+}
+
+.pysurface [data-theme="light"],
+.pysurface [data-theme="system"] {
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  .pysurface [data-theme="system"] {
+    color-scheme: dark;
+  }
+}
+.pysurface [data-theme] {
+  color: var(--text);
+  background-color: var(--bg);
+}
+.pysurface [data-accent="blue"] {
+  --accent: light-dark(#365bd5, #89a6ff);
+  --solid: #365bd5;
+}
+.pysurface [data-radius="soft"] {
+  --pysurface-radius: 13px;
+}
+.pysurface [data-accent] {
+  --info: var(--accent);
+  --hover: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}

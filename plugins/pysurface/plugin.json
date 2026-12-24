@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "pysurface",
+  "version": "0.11.0",
+  "description": "Review saved PySurface projects and stage validated changes in the local builder.",
+  "author": { "name": "Magic-Man-us" },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "PySurface",
+        "shortDescription": "Review and draft interfaces",
+        "longDescription": "Inspect the local project's typed bindings, validate interface changes and hand a private draft to the builder for review.",
+        "developerName": "Magic-Man-us",
+        "category": "Developer Tools",
+        "capabilities": ["Interactive"],
+        "defaultPrompt": "Review my saved PySurface project and identify the smallest useful change."
+      }
+    }
+  }
+}

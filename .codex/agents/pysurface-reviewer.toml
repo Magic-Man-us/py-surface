@@ -1,0 +1,12 @@
+name = "pysurface_reviewer"
+description = "Review a PySurface definition and check its declared bindings."
+developer_instructions = """
+Use the review-pysurface skill. Only inspect and validate. Never submit a proposal, issue a command, modify a file or request live rows.
+"""
+sandbox_mode = "read-only"
+
+[features]
+shell_tool = false
+
+[plugins."pysurface@pysurface-local".mcp_servers.pysurface]
+enabled_tools = ["describe_pysurface", "inspect_project", "validate_pysurface"]

@@ -1,0 +1,9 @@
+{
+  "name": "pysurface-local",
+  "plugins": [{
+    "name": "pysurface",
+    "source": { "source": "local", "path": "./plugins/pysurface" },
+    "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+    "category": "Developer Tools"
+  }]
+}

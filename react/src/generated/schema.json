@@ -1,0 +1,3210 @@
+{
+  "$defs": {
+    "Accent": {
+      "enum": [
+        "blue",
+        "violet",
+        "teal",
+        "amber",
+        "rose"
+      ],
+      "type": "string"
+    },
+    "Action": {
+      "additionalProperties": false,
+      "description": "Bind an intent to a declared operation. Selection comes from the model.",
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "operation": {
+          "$ref": "#/$defs/Name"
+        },
+        "confirm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Label"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tone": {
+          "$ref": "#/$defs/Tone",
+          "default": "neutral"
+        },
+        "bulk": {
+          "default": false,
+          "title": "Bulk",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "label",
+        "operation",
+        "confirm",
+        "tone",
+        "bulk"
+      ],
+      "title": "Action",
+      "type": "object"
+    },
+    "Alignment": {
+      "enum": [
+        "start",
+        "center",
+        "end"
+      ],
+      "type": "string"
+    },
+    "Board": {
+      "additionalProperties": false,
+      "description": "A named set of widgets with optional server queries and personal layout.",
+      "properties": {
+        "text_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Alignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spacing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Radius"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "const": "board",
+          "default": "board",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "widgets": {
+          "items": {
+            "$ref": "#/$defs/Tile"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Widgets",
+          "type": "array"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "query": {
+          "$ref": "#/$defs/Query"
+        },
+        "editable": {
+          "default": true,
+          "title": "Editable",
+          "type": "boolean"
+        },
+        "edition": {
+          "default": 1,
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Edition",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "text_size",
+        "title_size",
+        "align",
+        "spacing",
+        "theme",
+        "accent",
+        "radius",
+        "kind",
+        "name",
+        "widgets",
+        "model",
+        "query",
+        "editable",
+        "edition"
+      ],
+      "title": "Board",
+      "type": "object"
+    },
+    "Buttons": {
+      "additionalProperties": false,
+      "description": "Render command triggers in a toolbar, approval panel or button group.",
+      "properties": {
+        "text_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Alignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spacing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Radius"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "const": "buttons",
+          "default": "buttons",
+          "title": "Kind",
+          "type": "string"
+        },
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "minItems": 1,
+          "title": "Actions",
+          "type": "array"
+        },
+        "variant": {
+          "default": "buttons",
+          "enum": [
+            "buttons",
+            "dropdown",
+            "approval"
+          ],
+          "title": "Variant",
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/$defs/Label",
+          "default": "Actions"
+        }
+      },
+      "required": [
+        "text_size",
+        "title_size",
+        "align",
+        "spacing",
+        "theme",
+        "accent",
+        "radius",
+        "kind",
+        "actions",
+        "variant",
+        "title"
+      ],
+      "title": "Buttons",
+      "type": "object"
+    },
+    "Chart": {
+      "additionalProperties": false,
+      "description": "Plot fields from one model. Graph variants interpret x and y as endpoints.",
+      "properties": {
+        "text_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Alignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spacing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Radius"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "const": "chart",
+          "default": "chart",
+          "title": "Kind",
+          "type": "string"
+        },
+        "variant": {
+          "enum": [
+            "line",
+            "bar",
+            "pie",
+            "heatmap",
+            "graph",
+            "agent-graph"
+          ],
+          "title": "Variant",
+          "type": "string"
+        },
+        "model": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+          "title": "Model",
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/$defs/Label"
+        },
+        "x": {
+          "$ref": "#/$defs/Name"
+        },
+        "y": {
+          "$ref": "#/$defs/Name"
+        },
+        "series": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Name"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "text_size",
+        "title_size",
+        "align",
+        "spacing",
+        "theme",
+        "accent",
+        "radius",
+        "kind",
+        "variant",
+        "model",
+        "title",
+        "x",
+        "y",
+        "series"
+      ],
+      "title": "Chart",
+      "type": "object"
+    },
+    "Collection": {
+      "additionalProperties": false,
+      "description": "Project records into cards, a list, a timeline or a grouped view.",
+      "properties": {
+        "text_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Alignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spacing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Radius"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "const": "collection",
+          "default": "collection",
+          "title": "Kind",
+          "type": "string"
+        },
+        "model": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+          "title": "Model",
+          "type": "string"
+        },
+        "variant": {
+          "$ref": "#/$defs/CollectionVariant"
+        },
+        "primary": {
+          "$ref": "#/$defs/Name"
+        },
+        "secondary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Name"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "group": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Name"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text_size",
+        "title_size",
+        "align",
+        "spacing",
+        "theme",
+        "accent",
+        "radius",
+        "kind",
+        "model",
+        "variant",
+        "primary",
+        "secondary",
+        "group",
+        "title"
+      ],
+      "title": "Collection",
+      "type": "object"
+    },
+    "CollectionVariant": {
+      "enum": [
+        "list",
+        "tree",
+        "timeline",
+        "kanban",
+        "chat",
+        "logs",
+        "tool-calls",
+        "history"
+      ],
+      "type": "string"
+    },
+    "Column": {
+      "additionalProperties": false,
+      "description": "Customize a public field\u2019s label, size, formatter and value tones.",
+      "properties": {
+        "text_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "field": {
+          "$ref": "#/$defs/Name"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Label"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "display": {
+          "$ref": "#/$defs/Display",
+          "default": "auto"
+        },
+        "tones": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Tone"
+          },
+          "title": "Tones",
+          "type": "object"
+        }
+      },
+      "required": [
+        "text_size",
+        "field",
+        "label",
+        "display",
+        "tones"
+      ],
+      "title": "Column",
+      "type": "object"
+    },
+    "Component": {
+      "discriminator": {
+        "mapping": {
+          "board": "#/$defs/Board",
+          "buttons": "#/$defs/Buttons",
+          "chart": "#/$defs/Chart",
+          "collection": "#/$defs/Collection",
+          "extension": "#/$defs/Extension",
+          "form": "#/$defs/Form",
+          "inspector": "#/$defs/Inspector",
+          "layout": "#/$defs/Layout",
+          "metric": "#/$defs/Metric",
+          "navigation": "#/$defs/Navigation",
+          "progress": "#/$defs/Progress",
+          "table": "#/$defs/Table",
+          "text": "#/$defs/Text",
+          "viewer": "#/$defs/Viewer",
+          "workflow": "#/$defs/Workflow"
+        },
+        "propertyName": "kind"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Board"
+        },
+        {
+          "$ref": "#/$defs/Layout"
+        },
+        {
+          "$ref": "#/$defs/Text"
+        },
+        {
+          "$ref": "#/$defs/Navigation"
+        },
+        {
+          "$ref": "#/$defs/Table"
+        },
+        {
+          "$ref": "#/$defs/Inspector"
+        },
+        {
+          "$ref": "#/$defs/Buttons"
+        },
+        {
+          "$ref": "#/$defs/Form"
+        },
+        {
+          "$ref": "#/$defs/Collection"
+        },
+        {
+          "$ref": "#/$defs/Chart"
+        },
+        {
+          "$ref": "#/$defs/Metric"
+        },
+        {
+          "$ref": "#/$defs/Viewer"
+        },
+        {
+          "$ref": "#/$defs/Progress"
+        },
+        {
+          "$ref": "#/$defs/Workflow"
+        },
+        {
+          "$ref": "#/$defs/Extension"
+        }
+      ]
+    },
+    "Control": {
+      "additionalProperties": false,
+      "description": "Customize one input. Its required status and constraints come from the command DTO.",
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/Name"
+        },
+        "widget": {
+          "$ref": "#/$defs/Widget",
+          "default": "auto"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Label"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "placeholder": {
+          "default": "",
+          "title": "Placeholder",
+          "type": "string"
+        },
+        "help": {
+          "default": "",
+          "title": "Help",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "widget",
+        "label",
+        "placeholder",
+        "help"
+      ],
+      "title": "Control",
+      "type": "object"
+    },
+    "Defaults": {
+      "additionalProperties": false,
+      "description": "Effective design policy at the root. A null title size uses the typographic scale.",
+      "properties": {
+        "theme": {
+          "$ref": "#/$defs/Theme",
+          "default": "system"
+        },
+        "accent": {
+          "$ref": "#/$defs/Accent",
+          "default": "blue"
+        },
+        "radius": {
+          "$ref": "#/$defs/Radius",
+          "default": "soft"
+        },
+        "text_size": {
+          "$ref": "#/$defs/Size",
+          "default": "md"
+        },
+        "title_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "$ref": "#/$defs/Alignment",
+          "default": "start"
+        },
+        "spacing": {
+          "$ref": "#/$defs/Spacing",
+          "default": "normal"
+        }
+      },
+      "required": [
+        "theme",
+        "accent",
+        "radius",
+        "text_size",
+        "title_size",
+        "align",
+        "spacing"
+      ],
+      "title": "Defaults",
+      "type": "object"
+    },
+    "Definition": {
+      "additionalProperties": false,
+      "description": "A deployable site. Visual policies live in defaults. Only local overrides belong on nodes.",
+      "properties": {
+        "version": {
+          "const": 1,
+          "default": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "title": {
+          "$ref": "#/$defs/Label"
+        },
+        "defaults": {
+          "$ref": "#/$defs/Defaults"
+        },
+        "header": {
+          "default": true,
+          "title": "Header",
+          "type": "boolean"
+        },
+        "breadcrumbs": {
+          "default": false,
+          "title": "Breadcrumbs",
+          "type": "boolean"
+        },
+        "page_titles": {
+          "default": true,
+          "title": "Page Titles",
+          "type": "boolean"
+        },
+        "theme_switch": {
+          "default": false,
+          "title": "Theme Switch",
+          "type": "boolean"
+        },
+        "navigation": {
+          "items": {
+            "$ref": "#/$defs/Route"
+          },
+          "minItems": 1,
+          "title": "Navigation",
+          "type": "array"
+        }
+      },
+      "required": [
+        "version",
+        "title",
+        "defaults",
+        "header",
+        "breadcrumbs",
+        "page_titles",
+        "theme_switch",
+        "navigation"
+      ],
+      "title": "Definition",
+      "type": "object"
+    },
+    "Display": {
+      "enum": [
+        "auto",
+        "text",
+        "number",
+        "badge",
+        "timestamp",
+        "link",
+        "tags",
+        "boolean",
+        "identifier",
+        "markdown",
+        "json",
+        "progress",
+        "code"
+      ],
+      "type": "string"
+    },
+    "Extension": {
+      "additionalProperties": false,
+      "description": "Pass typed JSON properties to the host\u2019s optional React extension renderer.",
+      "properties": {
+        "text_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Alignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spacing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Radius"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "const": "extension",
+          "default": "extension",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "props": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Props",
+          "type": "object"
+        }
+      },
+      "required": [
+        "text_size",
+        "title_size",
+        "align",
+        "spacing",
+        "theme",
+        "accent",
+        "radius",
+        "kind",
+        "name",
+        "props"
+      ],
+      "title": "Extension",
+      "type": "object"
+    },
+    "FieldInfo": {
+      "additionalProperties": false,
+      "description": "Describe one public field, its available predicates and inferred control.",
+      "properties": {
+        "operators": {
+          "items": {
+            "$ref": "#/$defs/Operator"
+          },
+          "title": "Operators",
+          "type": "array"
+        },
+        "format": {
+          "title": "Format",
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "display": {
+          "$ref": "#/$defs/Display"
+        },
+        "widget": {
+          "$ref": "#/$defs/Widget"
+        },
+        "widgets": {
+          "items": {
+            "$ref": "#/$defs/Widget"
+          },
+          "title": "Widgets",
+          "type": "array"
+        },
+        "required": {
+          "title": "Required",
+          "type": "boolean"
+        },
+        "nullable": {
+          "title": "Nullable",
+          "type": "boolean"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "default": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "choices": {
+          "items": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Choices",
+          "type": "array"
+        },
+        "minimum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Minimum"
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Maximum"
+        },
+        "min_length": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Min Length"
+        },
+        "max_length": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Max Length"
+        },
+        "children": {
+          "items": {
+            "$ref": "#/$defs/FieldInfo"
+          },
+          "title": "Children",
+          "type": "array"
+        },
+        "integer": {
+          "title": "Integer",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "operators",
+        "format",
+        "name",
+        "label",
+        "display",
+        "widget",
+        "widgets",
+        "required",
+        "nullable",
+        "description",
+        "default",
+        "choices",
+        "minimum",
+        "maximum",
+        "min_length",
+        "max_length",
+        "children",
+        "integer"
+      ],
+      "title": "FieldInfo",
+      "type": "object"
+    },
+    "Form": {
+      "additionalProperties": false,
+      "description": "The operation input supplies the default controls and constraints.",
+      "properties": {
+        "text_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Alignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spacing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Radius"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "const": "form",
+          "default": "form",
+          "title": "Kind",
+          "type": "string"
+        },
+        "operation": {
+          "$ref": "#/$defs/Name"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "submit": {
+          "$ref": "#/$defs/Label",
+          "default": "Save"
+        },
+        "controls": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Control"
+          },
+          "title": "Controls",
+          "type": "array"
+        },
+        "steps": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "confirm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Label"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "prefill": {
+          "default": false,
+          "title": "Prefill",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "text_size",
+        "title_size",
+        "align",
+        "spacing",
+        "theme",
+        "accent",
+        "radius",
+        "kind",
+        "operation",
+        "title",
+        "submit",
+        "controls",
+        "steps",
+        "confirm",
+        "prefill"
+      ],
+      "title": "Form",
+      "type": "object"
+    },
+    "Group": {
+      "additionalProperties": false,
+      "description": "Combine predicates with all or any. A group requires at least one rule.",
+      "properties": {
+        "match": {
+          "$ref": "#/$defs/Match",
+          "default": "all"
+        },
+        "rules": {
+          "items": {
+            "$ref": "#/$defs/Rule"
+          },
+          "maxItems": 12,
+          "minItems": 1,
+          "title": "Rules",
+          "type": "array"
+        }
+      },
+      "required": [
+        "match",
+        "rules"
+      ],
+      "title": "Group",
+      "type": "object"
+    },
+    "Inspector": {
+      "additionalProperties": false,
+      "description": "Present the selected record and any available record commands.",
+      "properties": {
+        "text_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Alignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spacing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Radius"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "const": "inspector",
+          "default": "inspector",
+          "title": "Kind",
+          "type": "string"
+        },
+        "model": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+          "title": "Model",
+          "type": "string"
+        },
+        "title": {
+          "default": "Details",
+          "title": "Title",
+          "type": "string"
+        },
+        "columns": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Column"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "actions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "title": "Actions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text_size",
+        "title_size",
+        "align",
+        "spacing",
+        "theme",
+        "accent",
+        "radius",
+        "kind",
+        "model",
+        "title",
+        "columns",
+        "actions"
+      ],
+      "title": "Inspector",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "Label": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "Layout": {
+      "additionalProperties": false,
+      "description": "Arrange children with a typed layout variant. Prefer stack, grid or split for common cases.",
+      "properties": {
+        "text_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Alignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spacing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Radius"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "const": "layout",
+          "default": "layout",
+          "title": "Kind",
+          "type": "string"
+        },
+        "variant": {
+          "enum": [
+            "stack",
+            "grid",
+            "split",
+            "container",
+            "sidebar",
+            "tabs",
+            "accordion",
+            "row",
+            "dialog",
+            "drawer",
+            "card"
+          ],
+          "title": "Variant",
+          "type": "string"
+        },
+        "children": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Component"
+          },
+          "title": "Children",
+          "type": "array"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "labels": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Label"
+          },
+          "title": "Labels",
+          "type": "array"
+        },
+        "columns": {
+          "default": 2,
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Columns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "text_size",
+        "title_size",
+        "align",
+        "spacing",
+        "theme",
+        "accent",
+        "radius",
+        "kind",
+        "variant",
+        "children",
+        "title",
+        "labels",
+        "columns"
+      ],
+      "title": "Layout",
+      "type": "object"
+    },
+    "Link": {
+      "additionalProperties": false,
+      "description": "Point to a declared local page by path.",
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "path": {
+          "$ref": "#/$defs/Path"
+        }
+      },
+      "required": [
+        "label",
+        "path"
+      ],
+      "title": "Link",
+      "type": "object"
+    },
+    "Match": {
+      "enum": [
+        "all",
+        "any"
+      ],
+      "type": "string"
+    },
+    "Metric": {
+      "additionalProperties": false,
+      "properties": {
+        "text_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Alignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spacing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Radius"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "const": "metric",
+          "default": "metric",
+          "title": "Kind",
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/$defs/Label"
+        },
+        "model": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+          "title": "Model",
+          "type": "string"
+        },
+        "aggregate": {
+          "default": "count",
+          "enum": [
+            "count",
+            "sum",
+            "mean",
+            "min",
+            "max"
+          ],
+          "title": "Aggregate",
+          "type": "string"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Name"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "equals": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Equals"
+        },
+        "unit": {
+          "default": "",
+          "title": "Unit",
+          "type": "string"
+        },
+        "tone": {
+          "$ref": "#/$defs/Tone",
+          "default": "neutral"
+        }
+      },
+      "required": [
+        "text_size",
+        "title_size",
+        "align",
+        "spacing",
+        "theme",
+        "accent",
+        "radius",
+        "kind",
+        "title",
+        "model",
+        "aggregate",
+        "field",
+        "equals",
+        "unit",
+        "tone"
+      ],
+      "title": "Metric",
+      "type": "object"
+    },
+    "Name": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+      "type": "string"
+    },
+    "Navigation": {
+      "additionalProperties": false,
+      "description": "Link to named local routes using the selected navigation style.",
+      "properties": {
+        "text_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Alignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spacing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Radius"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "const": "navigation",
+          "default": "navigation",
+          "title": "Kind",
+          "type": "string"
+        },
+        "variant": {
+          "default": "links",
+          "enum": [
+            "breadcrumbs",
+            "menu",
+            "sidebar",
+            "palette",
+            "links"
+          ],
+          "title": "Variant",
+          "type": "string"
+        },
+        "links": {
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "minItems": 1,
+          "title": "Links",
+          "type": "array"
+        },
+        "title": {
+          "$ref": "#/$defs/Label",
+          "default": "Navigate"
+        }
+      },
+      "required": [
+        "text_size",
+        "title_size",
+        "align",
+        "spacing",
+        "theme",
+        "accent",
+        "radius",
+        "kind",
+        "variant",
+        "links",
+        "title"
+      ],
+      "title": "Navigation",
+      "type": "object"
+    },
+    "OperationInfo": {
+      "additionalProperties": false,
+      "description": "Describe required inputs and selection cardinality for a command.",
+      "properties": {
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Model"
+        },
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/FieldInfo"
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "selection": {
+          "enum": [
+            "none",
+            "single",
+            "multiple"
+          ],
+          "title": "Selection",
+          "type": "string"
+        }
+      },
+      "required": [
+        "model",
+        "fields",
+        "selection"
+      ],
+      "title": "OperationInfo",
+      "type": "object"
+    },
+    "Operator": {
+      "enum": [
+        "eq",
+        "ne",
+        "gt",
+        "gte",
+        "lt",
+        "lte",
+        "contains",
+        "starts_with",
+        "is_null",
+        "not_null"
+      ],
+      "type": "string"
+    },
+    "Page": {
+      "additionalProperties": false,
+      "description": "Set a page heading, optional description and root component.",
+      "properties": {
+        "text_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Alignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spacing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Radius"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title": {
+          "$ref": "#/$defs/Label"
+        },
+        "layout": {
+          "$ref": "#/$defs/Component"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text_size",
+        "title_size",
+        "align",
+        "spacing",
+        "theme",
+        "accent",
+        "radius",
+        "title",
+        "layout",
+        "description"
+      ],
+      "title": "Page",
+      "type": "object"
+    },
+    "Path": {
+      "pattern": "^/[a-zA-Z0-9_/-]*$",
+      "type": "string"
+    },
+    "Progress": {
+      "additionalProperties": false,
+      "description": "Represent a labeled completion percentage.",
+      "properties": {
+        "text_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Alignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spacing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Radius"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "const": "progress",
+          "default": "progress",
+          "title": "Kind",
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/$defs/Label"
+        },
+        "value": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "text_size",
+        "title_size",
+        "align",
+        "spacing",
+        "theme",
+        "accent",
+        "radius",
+        "kind",
+        "title",
+        "value"
+      ],
+      "title": "Progress",
+      "type": "object"
+    },
+    "Query": {
+      "additionalProperties": false,
+      "description": "Combine groups with AND or OR. Offset is a request concern, outside the saved view.",
+      "properties": {
+        "match": {
+          "$ref": "#/$defs/Match",
+          "default": "all"
+        },
+        "groups": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Group"
+          },
+          "maxItems": 8,
+          "title": "Groups",
+          "type": "array"
+        },
+        "sort": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Sort"
+          },
+          "maxItems": 4,
+          "title": "Sort",
+          "type": "array"
+        },
+        "limit": {
+          "default": 50,
+          "maximum": 250,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "match",
+        "groups",
+        "sort",
+        "limit"
+      ],
+      "title": "Query",
+      "type": "object"
+    },
+    "Radius": {
+      "enum": [
+        "square",
+        "soft",
+        "round"
+      ],
+      "type": "string"
+    },
+    "Route": {
+      "additionalProperties": false,
+      "description": "Assign a unique local path to a page.",
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/Path"
+        },
+        "page": {
+          "$ref": "#/$defs/Page"
+        }
+      },
+      "required": [
+        "path",
+        "page"
+      ],
+      "title": "Route",
+      "type": "object"
+    },
+    "Rule": {
+      "additionalProperties": false,
+      "description": "Test one public field. Supply a typed value except for null tests.",
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/Name"
+        },
+        "op": {
+          "$ref": "#/$defs/Operator",
+          "default": "eq"
+        },
+        "value": {
+          "$ref": "#/$defs/Scalar",
+          "default": null
+        }
+      },
+      "required": [
+        "field",
+        "op",
+        "value"
+      ],
+      "title": "Rule",
+      "type": "object"
+    },
+    "Scalar": {
+      "anyOf": [
+        {
+          "maxLength": 512,
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Size": {
+      "enum": [
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "2xl",
+        "3xl"
+      ],
+      "type": "string"
+    },
+    "Sort": {
+      "additionalProperties": false,
+      "description": "Order by a public field. Ascending is the default.",
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/Name"
+        },
+        "descending": {
+          "default": false,
+          "title": "Descending",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "field",
+        "descending"
+      ],
+      "title": "Sort",
+      "type": "object"
+    },
+    "SourceInfo": {
+      "additionalProperties": false,
+      "description": "Describe row identity, live refresh capability and public fields.",
+      "properties": {
+        "live": {
+          "title": "Live",
+          "type": "boolean"
+        },
+        "key": {
+          "$ref": "#/$defs/Name"
+        },
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/FieldInfo"
+          },
+          "title": "Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "live",
+        "key",
+        "fields"
+      ],
+      "title": "SourceInfo",
+      "type": "object"
+    },
+    "Spacing": {
+      "enum": [
+        "tight",
+        "normal",
+        "airy"
+      ],
+      "type": "string"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "description": "Group form fields into a named stage of a wizard.",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/Label"
+        },
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/Name"
+          },
+          "minItems": 1,
+          "title": "Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "title",
+        "fields"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "Table": {
+      "additionalProperties": false,
+      "description": "Show rows of one model. Use columns to limit fields or override their formatting.",
+      "properties": {
+        "text_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Alignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spacing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Radius"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "const": "table",
+          "default": "table",
+          "title": "Kind",
+          "type": "string"
+        },
+        "model": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+          "title": "Model",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "columns": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Column"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "filters": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Name"
+              },
+              "type": "array"
+            },
+            {
+              "const": "auto",
+              "type": "string"
+            }
+          ],
+          "default": "auto",
+          "title": "Filters"
+        },
+        "searchable": {
+          "default": true,
+          "title": "Searchable",
+          "type": "boolean"
+        },
+        "sortable": {
+          "default": true,
+          "title": "Sortable",
+          "type": "boolean"
+        },
+        "selection": {
+          "default": "single",
+          "enum": [
+            "single",
+            "multiple",
+            "none"
+          ],
+          "title": "Selection",
+          "type": "string"
+        },
+        "pagination": {
+          "default": 25,
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Pagination",
+          "type": "integer"
+        },
+        "density": {
+          "default": "normal",
+          "enum": [
+            "normal",
+            "compact"
+          ],
+          "title": "Density",
+          "type": "string"
+        },
+        "actions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "title": "Actions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text_size",
+        "title_size",
+        "align",
+        "spacing",
+        "theme",
+        "accent",
+        "radius",
+        "kind",
+        "model",
+        "title",
+        "columns",
+        "filters",
+        "searchable",
+        "sortable",
+        "selection",
+        "pagination",
+        "density",
+        "actions"
+      ],
+      "title": "Table",
+      "type": "object"
+    },
+    "Text": {
+      "additionalProperties": false,
+      "description": "Present a literal value as a paragraph, heading, Markdown or another text variant.",
+      "properties": {
+        "text_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Alignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spacing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Radius"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "const": "text",
+          "default": "text",
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "variant": {
+          "$ref": "#/$defs/TextVariant",
+          "default": "paragraph"
+        },
+        "tone": {
+          "$ref": "#/$defs/Tone",
+          "default": "neutral"
+        }
+      },
+      "required": [
+        "text_size",
+        "title_size",
+        "align",
+        "spacing",
+        "theme",
+        "accent",
+        "radius",
+        "kind",
+        "value",
+        "variant",
+        "tone"
+      ],
+      "title": "Text",
+      "type": "object"
+    },
+    "TextVariant": {
+      "enum": [
+        "markdown",
+        "heading",
+        "paragraph",
+        "caption",
+        "badge",
+        "quote",
+        "divider",
+        "alert",
+        "toast",
+        "skeleton",
+        "avatar"
+      ],
+      "type": "string"
+    },
+    "Theme": {
+      "description": "Choose a light or dark palette, or follow the operating system.",
+      "enum": [
+        "system",
+        "light",
+        "dark"
+      ],
+      "title": "Theme",
+      "type": "string"
+    },
+    "Tile": {
+      "additionalProperties": false,
+      "description": "Pair component content with an initial placement and immutable editing bounds.",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/Name"
+        },
+        "span": {
+          "default": 6,
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Span",
+          "type": "integer"
+        },
+        "height": {
+          "default": 1,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        },
+        "collapsed": {
+          "default": false,
+          "title": "Collapsed",
+          "type": "boolean"
+        },
+        "hidden": {
+          "default": false,
+          "title": "Hidden",
+          "type": "boolean"
+        },
+        "title": {
+          "$ref": "#/$defs/Label"
+        },
+        "content": {
+          "$ref": "#/$defs/Component"
+        },
+        "locked": {
+          "default": false,
+          "title": "Locked",
+          "type": "boolean"
+        },
+        "min_span": {
+          "default": 1,
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Min Span",
+          "type": "integer"
+        },
+        "max_span": {
+          "default": 12,
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Max Span",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "key",
+        "span",
+        "height",
+        "collapsed",
+        "hidden",
+        "title",
+        "content",
+        "locked",
+        "min_span",
+        "max_span"
+      ],
+      "title": "Tile",
+      "type": "object"
+    },
+    "Tone": {
+      "enum": [
+        "neutral",
+        "positive",
+        "warning",
+        "danger",
+        "info"
+      ],
+      "type": "string"
+    },
+    "Viewer": {
+      "additionalProperties": false,
+      "description": "Display static content or bind to a selected record.",
+      "properties": {
+        "text_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Alignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spacing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Radius"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "const": "viewer",
+          "default": "viewer",
+          "title": "Kind",
+          "type": "string"
+        },
+        "variant": {
+          "enum": [
+            "code",
+            "json",
+            "diff",
+            "terminal",
+            "summary",
+            "tool-call",
+            "logs"
+          ],
+          "title": "Variant",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Name"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "value": {
+          "$ref": "#/$defs/JsonValue",
+          "default": null
+        },
+        "before": {
+          "default": "",
+          "title": "Before",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text_size",
+        "title_size",
+        "align",
+        "spacing",
+        "theme",
+        "accent",
+        "radius",
+        "kind",
+        "variant",
+        "title",
+        "model",
+        "field",
+        "value",
+        "before"
+      ],
+      "title": "Viewer",
+      "type": "object"
+    },
+    "Widget": {
+      "enum": [
+        "auto",
+        "input",
+        "textarea",
+        "editor",
+        "select",
+        "radio",
+        "multiselect",
+        "time",
+        "checkbox",
+        "switch",
+        "number",
+        "date",
+        "datetime",
+        "tags",
+        "url",
+        "email",
+        "password",
+        "range",
+        "color",
+        "object"
+      ],
+      "type": "string"
+    },
+    "Workflow": {
+      "additionalProperties": false,
+      "description": "Show the current position in an ordered set of steps.",
+      "properties": {
+        "text_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Alignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spacing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Radius"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "const": "workflow",
+          "default": "workflow",
+          "title": "Kind",
+          "type": "string"
+        },
+        "variant": {
+          "default": "stepper",
+          "enum": [
+            "stepper",
+            "pipeline"
+          ],
+          "title": "Variant",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/Label"
+          },
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        },
+        "current": {
+          "minimum": 0,
+          "title": "Current",
+          "type": "integer"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text_size",
+        "title_size",
+        "align",
+        "spacing",
+        "theme",
+        "accent",
+        "radius",
+        "kind",
+        "variant",
+        "steps",
+        "current",
+        "title"
+      ],
+      "title": "Workflow",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Versioned contract consumed by the stock renderer or a custom client.",
+  "properties": {
+    "version": {
+      "const": 5,
+      "default": 5,
+      "title": "Version",
+      "type": "integer"
+    },
+    "persistent_layouts": {
+      "default": false,
+      "title": "Persistent Layouts",
+      "type": "boolean"
+    },
+    "app": {
+      "$ref": "#/$defs/Definition"
+    },
+    "sources": {
+      "additionalProperties": {
+        "$ref": "#/$defs/SourceInfo"
+      },
+      "title": "Sources",
+      "type": "object"
+    },
+    "operations": {
+      "additionalProperties": {
+        "$ref": "#/$defs/OperationInfo"
+      },
+      "title": "Operations",
+      "type": "object"
+    }
+  },
+  "required": [
+    "version",
+    "persistent_layouts",
+    "app",
+    "sources",
+    "operations"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

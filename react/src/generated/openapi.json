@@ -1,0 +1,7029 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PySurface protocol",
+    "version": "5"
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Manifest",
+        "operationId": "manifest__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Manifest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pysurface/validate": {
+      "post": {
+        "summary": "Validate",
+        "operationId": "validate_pysurface",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Definition-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Manifest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/{name}": {
+      "get": {
+        "summary": "Rows",
+        "operationId": "rows_data__name__get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/components/schemas/JsonValue"
+                    }
+                  },
+                  "title": "Response Rows Data  Name  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/actions/{name}": {
+      "post": {
+        "summary": "Execute",
+        "operationId": "execute_actions__name__post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/boards/{name}/query": {
+      "post": {
+        "summary": "Query Rows",
+        "operationId": "query_rows_boards__name__query_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/boards/{name}/layout": {
+      "get": {
+        "summary": "Load",
+        "operationId": "load_boards__name__layout_get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardState-Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Save",
+        "operationId": "save_boards__name__layout_put",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BoardState-Input"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardState-Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session": {
+      "get": {
+        "summary": "Session",
+        "description": "Return a cache key scoped to the current identity and permission set.",
+        "operationId": "session_session_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/builder": {
+      "get": {
+        "tags": [
+          "Builder"
+        ],
+        "summary": "Open Definition",
+        "description": "Load the file and its current revision.",
+        "operationId": "inspect_project",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Builder"
+        ],
+        "summary": "Save Definition",
+        "description": "Replace the configuration only when the revision still matches.",
+        "operationId": "save_definition_api_builder_put",
+        "parameters": [
+          {
+            "name": "if-match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "If-Match"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Definition-Input"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/builder/proposals": {
+      "post": {
+        "tags": [
+          "Builder"
+        ],
+        "summary": "Propose",
+        "description": "Stage a private draft for review in /builder?draft=<id>. Never save the project.",
+        "operationId": "propose_pysurface",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Proposal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/builder/query/{model}": {
+      "post": {
+        "tags": [
+          "Builder"
+        ],
+        "summary": "Query",
+        "description": "Query an attached public source before a new board is saved.",
+        "operationId": "query_api_builder_query__model__post",
+        "parameters": [
+          {
+            "name": "model",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Model"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/builder/layout": {
+      "post": {
+        "tags": [
+          "Builder"
+        ],
+        "summary": "Transfer",
+        "description": "Apply a board edit to a draft with the same rules as personal preferences.",
+        "operationId": "transfer_api_builder_layout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_transfer_api_builder_layout_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Manifest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/builder/drafts": {
+      "get": {
+        "tags": [
+          "Builder"
+        ],
+        "summary": "List Drafts",
+        "operationId": "list_drafts_api_builder_drafts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Receipt"
+                  },
+                  "type": "array",
+                  "title": "Response List Drafts Api Builder Drafts Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/builder/drafts/{key}": {
+      "put": {
+        "tags": [
+          "Builder"
+        ],
+        "summary": "Checkpoint",
+        "description": "Checkpoint an independent tab. A stale sequence never replaces another edit.",
+        "operationId": "checkpoint_api_builder_drafts__key__put",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "sequence",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "title": "Sequence"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Draft-Input"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Builder"
+        ],
+        "summary": "Discard",
+        "operationId": "discard_api_builder_drafts__key__delete",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "sequence",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "title": "Sequence"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Builder"
+        ],
+        "summary": "Export Draft",
+        "description": "Export an unmerged draft even if its former service bindings no longer exist.",
+        "operationId": "export_draft_api_builder_drafts__key__get",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "sequence",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "title": "Sequence"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft-Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Builder"
+        ],
+        "summary": "Review Draft",
+        "description": "Review a reconciled candidate. Saving it still requires If-Match.",
+        "operationId": "review_draft_api_builder_drafts__key__post",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "sequence",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "title": "Sequence"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recovery"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Accent": {
+        "type": "string",
+        "enum": [
+          "blue",
+          "violet",
+          "teal",
+          "amber",
+          "rose"
+        ]
+      },
+      "Action-Input": {
+        "properties": {
+          "label": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "confirm": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Label"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tone": {
+            "$ref": "#/components/schemas/Tone",
+            "default": "neutral"
+          },
+          "bulk": {
+            "type": "boolean",
+            "title": "Bulk",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "operation"
+        ],
+        "title": "Action",
+        "description": "Bind an intent to a declared operation. Selection comes from the model."
+      },
+      "Action-Output": {
+        "properties": {
+          "label": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "confirm": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Label"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tone": {
+            "$ref": "#/components/schemas/Tone",
+            "default": "neutral"
+          },
+          "bulk": {
+            "type": "boolean",
+            "title": "Bulk",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "operation",
+          "confirm",
+          "tone",
+          "bulk"
+        ],
+        "title": "Action",
+        "description": "Bind an intent to a declared operation. Selection comes from the model."
+      },
+      "Alignment": {
+        "type": "string",
+        "enum": [
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "Board-Input": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "board",
+            "title": "Kind",
+            "default": "board"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "widgets": {
+            "items": {
+              "$ref": "#/components/schemas/Tile-Input"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Widgets"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "query": {
+            "$ref": "#/components/schemas/Query-Input"
+          },
+          "editable": {
+            "type": "boolean",
+            "title": "Editable",
+            "default": true
+          },
+          "edition": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 1.0,
+            "title": "Edition",
+            "default": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "widgets"
+        ],
+        "title": "Board",
+        "description": "A named set of widgets with optional server queries and personal layout."
+      },
+      "Board-Output": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "board",
+            "title": "Kind",
+            "default": "board"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "widgets": {
+            "items": {
+              "$ref": "#/components/schemas/Tile-Output"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Widgets"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "query": {
+            "$ref": "#/components/schemas/Query-Output"
+          },
+          "editable": {
+            "type": "boolean",
+            "title": "Editable",
+            "default": true
+          },
+          "edition": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 1.0,
+            "title": "Edition",
+            "default": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text_size",
+          "title_size",
+          "align",
+          "spacing",
+          "theme",
+          "accent",
+          "radius",
+          "kind",
+          "name",
+          "widgets",
+          "model",
+          "query",
+          "editable",
+          "edition"
+        ],
+        "title": "Board",
+        "description": "A named set of widgets with optional server queries and personal layout."
+      },
+      "BoardEdit-Input": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "board",
+            "title": "Kind"
+          },
+          "state": {
+            "$ref": "#/components/schemas/BoardState-Input"
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PendingQuery-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "state"
+        ],
+        "title": "BoardEdit",
+        "description": "Keep the last run query and the unfinished filter editor distinct."
+      },
+      "BoardEdit-Output": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "board",
+            "title": "Kind"
+          },
+          "state": {
+            "$ref": "#/components/schemas/BoardState-Output"
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PendingQuery-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "state",
+          "pending"
+        ],
+        "title": "BoardEdit",
+        "description": "Keep the last run query and the unfinished filter editor distinct."
+      },
+      "BoardState-Input": {
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "edition": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 1.0,
+            "title": "Edition"
+          },
+          "revision": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Revision"
+          },
+          "layout": {
+            "items": {
+              "$ref": "#/components/schemas/Placement-Input"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Layout"
+          },
+          "query": {
+            "$ref": "#/components/schemas/Query-Input"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "edition",
+          "revision",
+          "layout",
+          "query"
+        ],
+        "title": "BoardState",
+        "description": "Portable preferences. Parse exported JSON with BoardState.model_validate_json()."
+      },
+      "BoardState-Output": {
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "edition": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 1.0,
+            "title": "Edition"
+          },
+          "revision": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Revision"
+          },
+          "layout": {
+            "items": {
+              "$ref": "#/components/schemas/Placement-Output"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Layout"
+          },
+          "query": {
+            "$ref": "#/components/schemas/Query-Output"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "edition",
+          "revision",
+          "layout",
+          "query"
+        ],
+        "title": "BoardState",
+        "description": "Portable preferences. Parse exported JSON with BoardState.model_validate_json()."
+      },
+      "Body_transfer_api_builder_layout_post": {
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/Definition-Input"
+          },
+          "state": {
+            "$ref": "#/components/schemas/BoardState-Input"
+          }
+        },
+        "type": "object",
+        "required": [
+          "definition",
+          "state"
+        ],
+        "title": "Body_transfer_api_builder_layout_post"
+      },
+      "Buttons-Input": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "buttons",
+            "title": "Kind",
+            "default": "buttons"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action-Input"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Actions"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "buttons",
+              "dropdown",
+              "approval"
+            ],
+            "title": "Variant",
+            "default": "buttons"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label",
+            "default": "Actions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "actions"
+        ],
+        "title": "Buttons",
+        "description": "Render command triggers in a toolbar, approval panel or button group."
+      },
+      "Buttons-Output": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "buttons",
+            "title": "Kind",
+            "default": "buttons"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action-Output"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Actions"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "buttons",
+              "dropdown",
+              "approval"
+            ],
+            "title": "Variant",
+            "default": "buttons"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label",
+            "default": "Actions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text_size",
+          "title_size",
+          "align",
+          "spacing",
+          "theme",
+          "accent",
+          "radius",
+          "kind",
+          "actions",
+          "variant",
+          "title"
+        ],
+        "title": "Buttons",
+        "description": "Render command triggers in a toolbar, approval panel or button group."
+      },
+      "Chart-Input": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "chart",
+            "title": "Kind",
+            "default": "chart"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "line",
+              "bar",
+              "pie",
+              "heatmap",
+              "graph",
+              "agent-graph"
+            ],
+            "title": "Variant"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+            "title": "Model"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "x": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "y": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "variant",
+          "model",
+          "title",
+          "x",
+          "y"
+        ],
+        "title": "Chart",
+        "description": "Plot fields from one model. Graph variants interpret x and y as endpoints."
+      },
+      "Chart-Output": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "chart",
+            "title": "Kind",
+            "default": "chart"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "line",
+              "bar",
+              "pie",
+              "heatmap",
+              "graph",
+              "agent-graph"
+            ],
+            "title": "Variant"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+            "title": "Model"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "x": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "y": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text_size",
+          "title_size",
+          "align",
+          "spacing",
+          "theme",
+          "accent",
+          "radius",
+          "kind",
+          "variant",
+          "model",
+          "title",
+          "x",
+          "y",
+          "series"
+        ],
+        "title": "Chart",
+        "description": "Plot fields from one model. Graph variants interpret x and y as endpoints."
+      },
+      "Collection-Input": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "collection",
+            "title": "Kind",
+            "default": "collection"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+            "title": "Model"
+          },
+          "variant": {
+            "$ref": "#/components/schemas/CollectionVariant"
+          },
+          "primary": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "secondary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "group": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model",
+          "variant",
+          "primary"
+        ],
+        "title": "Collection",
+        "description": "Project records into cards, a list, a timeline or a grouped view."
+      },
+      "Collection-Output": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "collection",
+            "title": "Kind",
+            "default": "collection"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+            "title": "Model"
+          },
+          "variant": {
+            "$ref": "#/components/schemas/CollectionVariant"
+          },
+          "primary": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "secondary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "group": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text_size",
+          "title_size",
+          "align",
+          "spacing",
+          "theme",
+          "accent",
+          "radius",
+          "kind",
+          "model",
+          "variant",
+          "primary",
+          "secondary",
+          "group",
+          "title"
+        ],
+        "title": "Collection",
+        "description": "Project records into cards, a list, a timeline or a grouped view."
+      },
+      "CollectionVariant": {
+        "type": "string",
+        "enum": [
+          "list",
+          "tree",
+          "timeline",
+          "kanban",
+          "chat",
+          "logs",
+          "tool-calls",
+          "history"
+        ]
+      },
+      "Column-Input": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "field": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Label"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "display": {
+            "$ref": "#/components/schemas/Display",
+            "default": "auto"
+          },
+          "tones": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Tone"
+            },
+            "type": "object",
+            "title": "Tones"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field"
+        ],
+        "title": "Column",
+        "description": "Customize a public field\u2019s label, size, formatter and value tones."
+      },
+      "Column-Output": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "field": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Label"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "display": {
+            "$ref": "#/components/schemas/Display",
+            "default": "auto"
+          },
+          "tones": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Tone"
+            },
+            "type": "object",
+            "title": "Tones"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text_size",
+          "field",
+          "label",
+          "display",
+          "tones"
+        ],
+        "title": "Column",
+        "description": "Customize a public field\u2019s label, size, formatter and value tones."
+      },
+      "Component-Input": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Board-Input"
+          },
+          {
+            "$ref": "#/components/schemas/Layout-Input"
+          },
+          {
+            "$ref": "#/components/schemas/Text-Input"
+          },
+          {
+            "$ref": "#/components/schemas/Navigation-Input"
+          },
+          {
+            "$ref": "#/components/schemas/Table-Input"
+          },
+          {
+            "$ref": "#/components/schemas/Inspector-Input"
+          },
+          {
+            "$ref": "#/components/schemas/Buttons-Input"
+          },
+          {
+            "$ref": "#/components/schemas/Form-Input"
+          },
+          {
+            "$ref": "#/components/schemas/Collection-Input"
+          },
+          {
+            "$ref": "#/components/schemas/Chart-Input"
+          },
+          {
+            "$ref": "#/components/schemas/Metric-Input"
+          },
+          {
+            "$ref": "#/components/schemas/Viewer-Input"
+          },
+          {
+            "$ref": "#/components/schemas/Progress-Input"
+          },
+          {
+            "$ref": "#/components/schemas/Workflow-Input"
+          },
+          {
+            "$ref": "#/components/schemas/Extension-Input"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "board": "#/components/schemas/Board-Input",
+            "buttons": "#/components/schemas/Buttons-Input",
+            "chart": "#/components/schemas/Chart-Input",
+            "collection": "#/components/schemas/Collection-Input",
+            "extension": "#/components/schemas/Extension-Input",
+            "form": "#/components/schemas/Form-Input",
+            "inspector": "#/components/schemas/Inspector-Input",
+            "layout": "#/components/schemas/Layout-Input",
+            "metric": "#/components/schemas/Metric-Input",
+            "navigation": "#/components/schemas/Navigation-Input",
+            "progress": "#/components/schemas/Progress-Input",
+            "table": "#/components/schemas/Table-Input",
+            "text": "#/components/schemas/Text-Input",
+            "viewer": "#/components/schemas/Viewer-Input",
+            "workflow": "#/components/schemas/Workflow-Input"
+          }
+        }
+      },
+      "Component-Output": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Board-Output"
+          },
+          {
+            "$ref": "#/components/schemas/Layout-Output"
+          },
+          {
+            "$ref": "#/components/schemas/Text-Output"
+          },
+          {
+            "$ref": "#/components/schemas/Navigation-Output"
+          },
+          {
+            "$ref": "#/components/schemas/Table-Output"
+          },
+          {
+            "$ref": "#/components/schemas/Inspector-Output"
+          },
+          {
+            "$ref": "#/components/schemas/Buttons-Output"
+          },
+          {
+            "$ref": "#/components/schemas/Form-Output"
+          },
+          {
+            "$ref": "#/components/schemas/Collection-Output"
+          },
+          {
+            "$ref": "#/components/schemas/Chart-Output"
+          },
+          {
+            "$ref": "#/components/schemas/Metric-Output"
+          },
+          {
+            "$ref": "#/components/schemas/Viewer-Output"
+          },
+          {
+            "$ref": "#/components/schemas/Progress-Output"
+          },
+          {
+            "$ref": "#/components/schemas/Workflow-Output"
+          },
+          {
+            "$ref": "#/components/schemas/Extension-Output"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "board": "#/components/schemas/Board-Output",
+            "buttons": "#/components/schemas/Buttons-Output",
+            "chart": "#/components/schemas/Chart-Output",
+            "collection": "#/components/schemas/Collection-Output",
+            "extension": "#/components/schemas/Extension-Output",
+            "form": "#/components/schemas/Form-Output",
+            "inspector": "#/components/schemas/Inspector-Output",
+            "layout": "#/components/schemas/Layout-Output",
+            "metric": "#/components/schemas/Metric-Output",
+            "navigation": "#/components/schemas/Navigation-Output",
+            "progress": "#/components/schemas/Progress-Output",
+            "table": "#/components/schemas/Table-Output",
+            "text": "#/components/schemas/Text-Output",
+            "viewer": "#/components/schemas/Viewer-Output",
+            "workflow": "#/components/schemas/Workflow-Output"
+          }
+        }
+      },
+      "Control-Input": {
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "widget": {
+            "$ref": "#/components/schemas/Widget",
+            "default": "auto"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Label"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "placeholder": {
+            "type": "string",
+            "title": "Placeholder",
+            "default": ""
+          },
+          "help": {
+            "type": "string",
+            "title": "Help",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field"
+        ],
+        "title": "Control",
+        "description": "Customize one input. Its required status and constraints come from the command DTO."
+      },
+      "Control-Output": {
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "widget": {
+            "$ref": "#/components/schemas/Widget",
+            "default": "auto"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Label"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "placeholder": {
+            "type": "string",
+            "title": "Placeholder",
+            "default": ""
+          },
+          "help": {
+            "type": "string",
+            "title": "Help",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "widget",
+          "label",
+          "placeholder",
+          "help"
+        ],
+        "title": "Control",
+        "description": "Customize one input. Its required status and constraints come from the command DTO."
+      },
+      "Defaults-Input": {
+        "properties": {
+          "theme": {
+            "$ref": "#/components/schemas/Theme",
+            "default": "system"
+          },
+          "accent": {
+            "$ref": "#/components/schemas/Accent",
+            "default": "blue"
+          },
+          "radius": {
+            "$ref": "#/components/schemas/Radius",
+            "default": "soft"
+          },
+          "text_size": {
+            "$ref": "#/components/schemas/Size",
+            "default": "md"
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "$ref": "#/components/schemas/Alignment",
+            "default": "start"
+          },
+          "spacing": {
+            "$ref": "#/components/schemas/Spacing",
+            "default": "normal"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Defaults",
+        "description": "Effective design policy at the root. A null title size uses the typographic scale."
+      },
+      "Defaults-Output": {
+        "properties": {
+          "theme": {
+            "$ref": "#/components/schemas/Theme",
+            "default": "system"
+          },
+          "accent": {
+            "$ref": "#/components/schemas/Accent",
+            "default": "blue"
+          },
+          "radius": {
+            "$ref": "#/components/schemas/Radius",
+            "default": "soft"
+          },
+          "text_size": {
+            "$ref": "#/components/schemas/Size",
+            "default": "md"
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "$ref": "#/components/schemas/Alignment",
+            "default": "start"
+          },
+          "spacing": {
+            "$ref": "#/components/schemas/Spacing",
+            "default": "normal"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "theme",
+          "accent",
+          "radius",
+          "text_size",
+          "title_size",
+          "align",
+          "spacing"
+        ],
+        "title": "Defaults",
+        "description": "Effective design policy at the root. A null title size uses the typographic scale."
+      },
+      "Definition-Input": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Version",
+            "default": 1
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/Defaults-Input"
+          },
+          "header": {
+            "type": "boolean",
+            "title": "Header",
+            "default": true
+          },
+          "breadcrumbs": {
+            "type": "boolean",
+            "title": "Breadcrumbs",
+            "default": false
+          },
+          "page_titles": {
+            "type": "boolean",
+            "title": "Page Titles",
+            "default": true
+          },
+          "theme_switch": {
+            "type": "boolean",
+            "title": "Theme Switch",
+            "default": false
+          },
+          "navigation": {
+            "items": {
+              "$ref": "#/components/schemas/Route-Input"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Navigation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "navigation"
+        ],
+        "title": "Definition",
+        "description": "A deployable site. Visual policies live in defaults. Only local overrides belong on nodes."
+      },
+      "Definition-Output": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Version",
+            "default": 1
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/Defaults-Output"
+          },
+          "header": {
+            "type": "boolean",
+            "title": "Header",
+            "default": true
+          },
+          "breadcrumbs": {
+            "type": "boolean",
+            "title": "Breadcrumbs",
+            "default": false
+          },
+          "page_titles": {
+            "type": "boolean",
+            "title": "Page Titles",
+            "default": true
+          },
+          "theme_switch": {
+            "type": "boolean",
+            "title": "Theme Switch",
+            "default": false
+          },
+          "navigation": {
+            "items": {
+              "$ref": "#/components/schemas/Route-Output"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Navigation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "title",
+          "defaults",
+          "header",
+          "breadcrumbs",
+          "page_titles",
+          "theme_switch",
+          "navigation"
+        ],
+        "title": "Definition",
+        "description": "A deployable site. Visual policies live in defaults. Only local overrides belong on nodes."
+      },
+      "Display": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "text",
+          "number",
+          "badge",
+          "timestamp",
+          "link",
+          "tags",
+          "boolean",
+          "identifier",
+          "markdown",
+          "json",
+          "progress",
+          "code"
+        ]
+      },
+      "Draft-Input": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Version",
+            "default": 1
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Revision"
+          },
+          "base": {
+            "$ref": "#/components/schemas/Definition-Input"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/Definition-Input"
+          },
+          "route": {
+            "type": "string",
+            "title": "Route"
+          },
+          "edit": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/InspectorEdit"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BoardEdit-Input"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "kind",
+                  "mapping": {
+                    "board": "#/components/schemas/BoardEdit-Input",
+                    "inspector": "#/components/schemas/InspectorEdit"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "revision",
+          "base",
+          "definition",
+          "route"
+        ],
+        "title": "Draft",
+        "description": "All recoverable authoring state, without runtime records or command values."
+      },
+      "Draft-Output": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Version",
+            "default": 1
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Revision"
+          },
+          "base": {
+            "$ref": "#/components/schemas/Definition-Output"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/Definition-Output"
+          },
+          "route": {
+            "type": "string",
+            "title": "Route"
+          },
+          "edit": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/InspectorEdit"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BoardEdit-Output"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "kind",
+                  "mapping": {
+                    "board": "#/components/schemas/BoardEdit-Output",
+                    "inspector": "#/components/schemas/InspectorEdit"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "revision",
+          "base",
+          "definition",
+          "route",
+          "edit"
+        ],
+        "title": "Draft",
+        "description": "All recoverable authoring state, without runtime records or command values."
+      },
+      "Extension-Input": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "extension",
+            "title": "Kind",
+            "default": "extension"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "props": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Props"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "props"
+        ],
+        "title": "Extension",
+        "description": "Pass typed JSON properties to the host\u2019s optional React extension renderer."
+      },
+      "Extension-Output": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "extension",
+            "title": "Kind",
+            "default": "extension"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "props": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Props"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text_size",
+          "title_size",
+          "align",
+          "spacing",
+          "theme",
+          "accent",
+          "radius",
+          "kind",
+          "name",
+          "props"
+        ],
+        "title": "Extension",
+        "description": "Pass typed JSON properties to the host\u2019s optional React extension renderer."
+      },
+      "FieldInfo": {
+        "properties": {
+          "operators": {
+            "items": {
+              "$ref": "#/components/schemas/Operator"
+            },
+            "type": "array",
+            "title": "Operators"
+          },
+          "format": {
+            "type": "string",
+            "title": "Format"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "display": {
+            "$ref": "#/components/schemas/Display"
+          },
+          "widget": {
+            "$ref": "#/components/schemas/Widget"
+          },
+          "widgets": {
+            "items": {
+              "$ref": "#/components/schemas/Widget"
+            },
+            "type": "array",
+            "title": "Widgets"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "nullable": {
+            "type": "boolean",
+            "title": "Nullable"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "default": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "choices": {
+            "items": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "array",
+            "title": "Choices"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum"
+          },
+          "min_length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Length"
+          },
+          "max_length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Length"
+          },
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/FieldInfo"
+            },
+            "type": "array",
+            "title": "Children"
+          },
+          "integer": {
+            "type": "boolean",
+            "title": "Integer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "operators",
+          "format",
+          "name",
+          "label",
+          "display",
+          "widget",
+          "widgets",
+          "required",
+          "nullable",
+          "description",
+          "default",
+          "choices",
+          "minimum",
+          "maximum",
+          "min_length",
+          "max_length",
+          "children",
+          "integer"
+        ],
+        "title": "FieldInfo",
+        "description": "Describe one public field, its available predicates and inferred control."
+      },
+      "Form-Input": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "form",
+            "title": "Kind",
+            "default": "form"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "submit": {
+            "$ref": "#/components/schemas/Label",
+            "default": "Save"
+          },
+          "controls": {
+            "items": {
+              "$ref": "#/components/schemas/Control-Input"
+            },
+            "type": "array",
+            "title": "Controls",
+            "default": []
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "type": "array",
+            "title": "Steps",
+            "default": []
+          },
+          "confirm": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Label"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prefill": {
+            "type": "boolean",
+            "title": "Prefill",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "operation"
+        ],
+        "title": "Form",
+        "description": "The operation input supplies the default controls and constraints."
+      },
+      "Form-Output": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "form",
+            "title": "Kind",
+            "default": "form"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "submit": {
+            "$ref": "#/components/schemas/Label",
+            "default": "Save"
+          },
+          "controls": {
+            "items": {
+              "$ref": "#/components/schemas/Control-Output"
+            },
+            "type": "array",
+            "title": "Controls",
+            "default": []
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "type": "array",
+            "title": "Steps",
+            "default": []
+          },
+          "confirm": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Label"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prefill": {
+            "type": "boolean",
+            "title": "Prefill",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text_size",
+          "title_size",
+          "align",
+          "spacing",
+          "theme",
+          "accent",
+          "radius",
+          "kind",
+          "operation",
+          "title",
+          "submit",
+          "controls",
+          "steps",
+          "confirm",
+          "prefill"
+        ],
+        "title": "Form",
+        "description": "The operation input supplies the default controls and constraints."
+      },
+      "Group-Input": {
+        "properties": {
+          "match": {
+            "$ref": "#/components/schemas/Match",
+            "default": "all"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/Rule-Input"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Rules"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rules"
+        ],
+        "title": "Group",
+        "description": "Combine predicates with all or any. A group requires at least one rule."
+      },
+      "Group-Output": {
+        "properties": {
+          "match": {
+            "$ref": "#/components/schemas/Match",
+            "default": "all"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/Rule-Output"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Rules"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "match",
+          "rules"
+        ],
+        "title": "Group",
+        "description": "Combine predicates with all or any. A group requires at least one rule."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Inspector-Input": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "inspector",
+            "title": "Kind",
+            "default": "inspector"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+            "title": "Model"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": "Details"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/Column-Input"
+            },
+            "type": "array",
+            "title": "Columns",
+            "default": []
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action-Input"
+            },
+            "type": "array",
+            "title": "Actions",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model"
+        ],
+        "title": "Inspector",
+        "description": "Present the selected record and any available record commands."
+      },
+      "Inspector-Output": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "inspector",
+            "title": "Kind",
+            "default": "inspector"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+            "title": "Model"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": "Details"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/Column-Output"
+            },
+            "type": "array",
+            "title": "Columns",
+            "default": []
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action-Output"
+            },
+            "type": "array",
+            "title": "Actions",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text_size",
+          "title_size",
+          "align",
+          "spacing",
+          "theme",
+          "accent",
+          "radius",
+          "kind",
+          "model",
+          "title",
+          "columns",
+          "actions"
+        ],
+        "title": "Inspector",
+        "description": "Present the selected record and any available record commands."
+      },
+      "InspectorEdit": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "inspector",
+            "title": "Kind"
+          },
+          "path": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0.0
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Path"
+          },
+          "panel": {
+            "type": "string",
+            "title": "Panel"
+          },
+          "values": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Values"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "path",
+          "panel",
+          "values"
+        ],
+        "title": "InspectorEdit",
+        "description": "Only touched authoring fields. Incomplete JSON and number inputs stay as text."
+      },
+      "JsonValue": {},
+      "Label": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "Layout-Input": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "layout",
+            "title": "Kind",
+            "default": "layout"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "stack",
+              "grid",
+              "split",
+              "container",
+              "sidebar",
+              "tabs",
+              "accordion",
+              "row",
+              "dialog",
+              "drawer",
+              "card"
+            ],
+            "title": "Variant"
+          },
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/Component-Input"
+            },
+            "type": "array",
+            "title": "Children",
+            "default": []
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/Label"
+            },
+            "type": "array",
+            "title": "Labels",
+            "default": []
+          },
+          "columns": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Columns",
+            "default": 2
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "variant"
+        ],
+        "title": "Layout",
+        "description": "Arrange children with a typed layout variant. Prefer stack, grid or split for common cases."
+      },
+      "Layout-Output": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "layout",
+            "title": "Kind",
+            "default": "layout"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "stack",
+              "grid",
+              "split",
+              "container",
+              "sidebar",
+              "tabs",
+              "accordion",
+              "row",
+              "dialog",
+              "drawer",
+              "card"
+            ],
+            "title": "Variant"
+          },
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/Component-Output"
+            },
+            "type": "array",
+            "title": "Children",
+            "default": []
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/Label"
+            },
+            "type": "array",
+            "title": "Labels",
+            "default": []
+          },
+          "columns": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Columns",
+            "default": 2
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text_size",
+          "title_size",
+          "align",
+          "spacing",
+          "theme",
+          "accent",
+          "radius",
+          "kind",
+          "variant",
+          "children",
+          "title",
+          "labels",
+          "columns"
+        ],
+        "title": "Layout",
+        "description": "Arrange children with a typed layout variant. Prefer stack, grid or split for common cases."
+      },
+      "Link": {
+        "properties": {
+          "label": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "path": {
+            "$ref": "#/components/schemas/Path"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "path"
+        ],
+        "title": "Link",
+        "description": "Point to a declared local page by path."
+      },
+      "Manifest": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 5,
+            "title": "Version",
+            "default": 5
+          },
+          "persistent_layouts": {
+            "type": "boolean",
+            "title": "Persistent Layouts",
+            "default": false
+          },
+          "app": {
+            "$ref": "#/components/schemas/Definition-Output"
+          },
+          "sources": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SourceInfo"
+            },
+            "type": "object",
+            "title": "Sources"
+          },
+          "operations": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/OperationInfo"
+            },
+            "type": "object",
+            "title": "Operations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "persistent_layouts",
+          "app",
+          "sources",
+          "operations"
+        ],
+        "title": "Manifest",
+        "description": "Versioned contract consumed by the stock renderer or a custom client."
+      },
+      "Match": {
+        "type": "string",
+        "enum": [
+          "all",
+          "any"
+        ]
+      },
+      "Metric-Input": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "metric",
+            "title": "Kind",
+            "default": "metric"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+            "title": "Model"
+          },
+          "aggregate": {
+            "type": "string",
+            "enum": [
+              "count",
+              "sum",
+              "mean",
+              "min",
+              "max"
+            ],
+            "title": "Aggregate",
+            "default": "count"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "equals": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equals"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": ""
+          },
+          "tone": {
+            "$ref": "#/components/schemas/Tone",
+            "default": "neutral"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "model"
+        ],
+        "title": "Metric"
+      },
+      "Metric-Output": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "metric",
+            "title": "Kind",
+            "default": "metric"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+            "title": "Model"
+          },
+          "aggregate": {
+            "type": "string",
+            "enum": [
+              "count",
+              "sum",
+              "mean",
+              "min",
+              "max"
+            ],
+            "title": "Aggregate",
+            "default": "count"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "equals": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equals"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": ""
+          },
+          "tone": {
+            "$ref": "#/components/schemas/Tone",
+            "default": "neutral"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text_size",
+          "title_size",
+          "align",
+          "spacing",
+          "theme",
+          "accent",
+          "radius",
+          "kind",
+          "title",
+          "model",
+          "aggregate",
+          "field",
+          "equals",
+          "unit",
+          "tone"
+        ],
+        "title": "Metric"
+      },
+      "Name": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+      },
+      "Navigation-Input": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "navigation",
+            "title": "Kind",
+            "default": "navigation"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "breadcrumbs",
+              "menu",
+              "sidebar",
+              "palette",
+              "links"
+            ],
+            "title": "Variant",
+            "default": "links"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Links"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label",
+            "default": "Navigate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "links"
+        ],
+        "title": "Navigation",
+        "description": "Link to named local routes using the selected navigation style."
+      },
+      "Navigation-Output": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "navigation",
+            "title": "Kind",
+            "default": "navigation"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "breadcrumbs",
+              "menu",
+              "sidebar",
+              "palette",
+              "links"
+            ],
+            "title": "Variant",
+            "default": "links"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Links"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label",
+            "default": "Navigate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text_size",
+          "title_size",
+          "align",
+          "spacing",
+          "theme",
+          "accent",
+          "radius",
+          "kind",
+          "variant",
+          "links",
+          "title"
+        ],
+        "title": "Navigation",
+        "description": "Link to named local routes using the selected navigation style."
+      },
+      "OperationInfo": {
+        "properties": {
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldInfo"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "selection": {
+            "type": "string",
+            "enum": [
+              "none",
+              "single",
+              "multiple"
+            ],
+            "title": "Selection"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model",
+          "fields",
+          "selection"
+        ],
+        "title": "OperationInfo",
+        "description": "Describe required inputs and selection cardinality for a command."
+      },
+      "Operator": {
+        "type": "string",
+        "enum": [
+          "eq",
+          "ne",
+          "gt",
+          "gte",
+          "lt",
+          "lte",
+          "contains",
+          "starts_with",
+          "is_null",
+          "not_null"
+        ]
+      },
+      "Page-Input": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "layout": {
+            "$ref": "#/components/schemas/Component-Input"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "layout"
+        ],
+        "title": "Page",
+        "description": "Set a page heading, optional description and root component."
+      },
+      "Page-Output": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "layout": {
+            "$ref": "#/components/schemas/Component-Output"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text_size",
+          "title_size",
+          "align",
+          "spacing",
+          "theme",
+          "accent",
+          "radius",
+          "title",
+          "layout",
+          "description"
+        ],
+        "title": "Page",
+        "description": "Set a page heading, optional description and root component."
+      },
+      "Path": {
+        "type": "string",
+        "pattern": "^/[a-zA-Z0-9_/-]*$"
+      },
+      "Payload": {
+        "properties": {
+          "keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keys",
+            "default": []
+          },
+          "values": {
+            "$ref": "#/components/schemas/Values"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "values"
+        ],
+        "title": "Payload",
+        "description": "Use the actual command envelope for the shared transport."
+      },
+      "PendingQuery-Input": {
+        "properties": {
+          "match": {
+            "$ref": "#/components/schemas/Match",
+            "default": "all"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/Group-Input"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Groups",
+            "default": []
+          },
+          "sort": {
+            "items": {
+              "$ref": "#/components/schemas/Sort-Input"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Sort",
+            "default": []
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": -9007199254740991.0,
+            "title": "Limit",
+            "default": 50
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PendingQuery",
+        "description": "The row count may be temporarily empty or invalid before Run query."
+      },
+      "PendingQuery-Output": {
+        "properties": {
+          "match": {
+            "$ref": "#/components/schemas/Match",
+            "default": "all"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/Group-Output"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Groups",
+            "default": []
+          },
+          "sort": {
+            "items": {
+              "$ref": "#/components/schemas/Sort-Output"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Sort",
+            "default": []
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": -9007199254740991.0,
+            "title": "Limit",
+            "default": 50
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "match",
+          "groups",
+          "sort",
+          "limit"
+        ],
+        "title": "PendingQuery",
+        "description": "The row count may be temporarily empty or invalid before Run query."
+      },
+      "Placement-Input": {
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "span": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Span",
+            "default": 6
+          },
+          "height": {
+            "type": "integer",
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Height",
+            "default": 1
+          },
+          "collapsed": {
+            "type": "boolean",
+            "title": "Collapsed",
+            "default": false
+          },
+          "hidden": {
+            "type": "boolean",
+            "title": "Hidden",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key"
+        ],
+        "title": "Placement",
+        "description": "User-editable widget position and visibility. Tuple order determines flow."
+      },
+      "Placement-Output": {
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "span": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Span",
+            "default": 6
+          },
+          "height": {
+            "type": "integer",
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Height",
+            "default": 1
+          },
+          "collapsed": {
+            "type": "boolean",
+            "title": "Collapsed",
+            "default": false
+          },
+          "hidden": {
+            "type": "boolean",
+            "title": "Hidden",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "span",
+          "height",
+          "collapsed",
+          "hidden"
+        ],
+        "title": "Placement",
+        "description": "User-editable widget position and visibility. Tuple order determines flow."
+      },
+      "Progress-Input": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "progress",
+            "title": "Kind",
+            "default": "progress"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "value": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "value"
+        ],
+        "title": "Progress",
+        "description": "Represent a labeled completion percentage."
+      },
+      "Progress-Output": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "progress",
+            "title": "Kind",
+            "default": "progress"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "value": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text_size",
+          "title_size",
+          "align",
+          "spacing",
+          "theme",
+          "accent",
+          "radius",
+          "kind",
+          "title",
+          "value"
+        ],
+        "title": "Progress",
+        "description": "Represent a labeled completion percentage."
+      },
+      "Proposal": {
+        "properties": {
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Revision"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/Definition-Input"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Path"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "revision",
+          "definition"
+        ],
+        "title": "Proposal",
+        "description": "A complete replacement to review against an exact saved revision."
+      },
+      "Query-Input": {
+        "properties": {
+          "match": {
+            "$ref": "#/components/schemas/Match",
+            "default": "all"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/Group-Input"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Groups",
+            "default": []
+          },
+          "sort": {
+            "items": {
+              "$ref": "#/components/schemas/Sort-Input"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Sort",
+            "default": []
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 250.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 50
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Query",
+        "description": "Combine groups with AND or OR. Offset is a request concern, outside the saved view."
+      },
+      "Query-Output": {
+        "properties": {
+          "match": {
+            "$ref": "#/components/schemas/Match",
+            "default": "all"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/Group-Output"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Groups",
+            "default": []
+          },
+          "sort": {
+            "items": {
+              "$ref": "#/components/schemas/Sort-Output"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Sort",
+            "default": []
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 250.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 50
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "match",
+          "groups",
+          "sort",
+          "limit"
+        ],
+        "title": "Query",
+        "description": "Combine groups with AND or OR. Offset is a request concern, outside the saved view."
+      },
+      "QueryRequest": {
+        "properties": {
+          "query": {
+            "$ref": "#/components/schemas/Query-Input"
+          },
+          "offset": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Offset",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "QueryRequest",
+        "description": "Apply a reusable query at a transient, zero-based row offset."
+      },
+      "QueryResult": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/Row"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "total": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Total"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rows",
+          "total"
+        ],
+        "title": "QueryResult",
+        "description": "Return one sorted window and the total number of filtered records."
+      },
+      "Radius": {
+        "type": "string",
+        "enum": [
+          "square",
+          "soft",
+          "round"
+        ]
+      },
+      "Receipt": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "sequence": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 1.0,
+            "title": "Sequence"
+          },
+          "updated": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "sequence",
+          "updated",
+          "title"
+        ],
+        "title": "Receipt",
+        "description": "Compare the sequence on every mutation, including discard."
+      },
+      "Recovery": {
+        "properties": {
+          "saved": {
+            "$ref": "#/components/schemas/Snapshot"
+          },
+          "manifest": {
+            "$ref": "#/components/schemas/Manifest"
+          },
+          "route": {
+            "type": "string",
+            "title": "Route"
+          },
+          "edit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InspectorEdit"
+              },
+              {
+                "$ref": "#/components/schemas/BoardEdit-Output"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edit"
+          },
+          "conflicts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "saved",
+          "manifest",
+          "route",
+          "edit",
+          "conflicts"
+        ],
+        "title": "Recovery",
+        "description": "The latest saved snapshot and a separately validated candidate for review."
+      },
+      "Result": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Saved"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "Result",
+        "description": "Return user-facing feedback after a successful command."
+      },
+      "Route-Input": {
+        "properties": {
+          "path": {
+            "$ref": "#/components/schemas/Path"
+          },
+          "page": {
+            "$ref": "#/components/schemas/Page-Input"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "path",
+          "page"
+        ],
+        "title": "Route",
+        "description": "Assign a unique local path to a page."
+      },
+      "Route-Output": {
+        "properties": {
+          "path": {
+            "$ref": "#/components/schemas/Path"
+          },
+          "page": {
+            "$ref": "#/components/schemas/Page-Output"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "path",
+          "page"
+        ],
+        "title": "Route",
+        "description": "Assign a unique local path to a page."
+      },
+      "Row": {
+        "additionalProperties": {
+          "$ref": "#/components/schemas/JsonValue"
+        },
+        "type": "object"
+      },
+      "Rule-Input": {
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "op": {
+            "$ref": "#/components/schemas/Operator",
+            "default": "eq"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Scalar"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field"
+        ],
+        "title": "Rule",
+        "description": "Test one public field. Supply a typed value except for null tests."
+      },
+      "Rule-Output": {
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "op": {
+            "$ref": "#/components/schemas/Operator",
+            "default": "eq"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Scalar"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "op",
+          "value"
+        ],
+        "title": "Rule",
+        "description": "Test one public field. Supply a typed value except for null tests."
+      },
+      "Scalar": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 512
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "Session": {
+        "properties": {
+          "scope": {
+            "type": "string",
+            "title": "Scope"
+          },
+          "authenticated": {
+            "type": "boolean",
+            "title": "Authenticated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scope",
+          "authenticated"
+        ],
+        "title": "Session",
+        "description": "Minimal public session description. No credentials or account details."
+      },
+      "Size": {
+        "type": "string",
+        "enum": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl",
+          "2xl",
+          "3xl"
+        ]
+      },
+      "Snapshot": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "manifest": {
+            "$ref": "#/components/schemas/Manifest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "filename",
+          "revision",
+          "manifest"
+        ],
+        "title": "Snapshot",
+        "description": "A checked document and the content revision expected on the next save."
+      },
+      "Sort-Input": {
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "descending": {
+            "type": "boolean",
+            "title": "Descending",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field"
+        ],
+        "title": "Sort",
+        "description": "Order by a public field. Ascending is the default."
+      },
+      "Sort-Output": {
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "descending": {
+            "type": "boolean",
+            "title": "Descending",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "descending"
+        ],
+        "title": "Sort",
+        "description": "Order by a public field. Ascending is the default."
+      },
+      "SourceInfo": {
+        "properties": {
+          "live": {
+            "type": "boolean",
+            "title": "Live"
+          },
+          "key": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldInfo"
+            },
+            "type": "array",
+            "title": "Fields"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "live",
+          "key",
+          "fields"
+        ],
+        "title": "SourceInfo",
+        "description": "Describe row identity, live refresh capability and public fields."
+      },
+      "Spacing": {
+        "type": "string",
+        "enum": [
+          "tight",
+          "normal",
+          "airy"
+        ]
+      },
+      "Step": {
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/Name"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Fields"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "fields"
+        ],
+        "title": "Step",
+        "description": "Group form fields into a named stage of a wizard."
+      },
+      "Table-Input": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "table",
+            "title": "Kind",
+            "default": "table"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+            "title": "Model"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/Column-Input"
+            },
+            "type": "array",
+            "title": "Columns",
+            "default": []
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Name"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string",
+                "const": "auto"
+              }
+            ],
+            "title": "Filters",
+            "default": "auto"
+          },
+          "searchable": {
+            "type": "boolean",
+            "title": "Searchable",
+            "default": true
+          },
+          "sortable": {
+            "type": "boolean",
+            "title": "Sortable",
+            "default": true
+          },
+          "selection": {
+            "type": "string",
+            "enum": [
+              "single",
+              "multiple",
+              "none"
+            ],
+            "title": "Selection",
+            "default": "single"
+          },
+          "pagination": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Pagination",
+            "default": 25
+          },
+          "density": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "compact"
+            ],
+            "title": "Density",
+            "default": "normal"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action-Input"
+            },
+            "type": "array",
+            "title": "Actions",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model"
+        ],
+        "title": "Table",
+        "description": "Show rows of one model. Use columns to limit fields or override their formatting."
+      },
+      "Table-Output": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "table",
+            "title": "Kind",
+            "default": "table"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+            "title": "Model"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/Column-Output"
+            },
+            "type": "array",
+            "title": "Columns",
+            "default": []
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Name"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string",
+                "const": "auto"
+              }
+            ],
+            "title": "Filters",
+            "default": "auto"
+          },
+          "searchable": {
+            "type": "boolean",
+            "title": "Searchable",
+            "default": true
+          },
+          "sortable": {
+            "type": "boolean",
+            "title": "Sortable",
+            "default": true
+          },
+          "selection": {
+            "type": "string",
+            "enum": [
+              "single",
+              "multiple",
+              "none"
+            ],
+            "title": "Selection",
+            "default": "single"
+          },
+          "pagination": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Pagination",
+            "default": 25
+          },
+          "density": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "compact"
+            ],
+            "title": "Density",
+            "default": "normal"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action-Output"
+            },
+            "type": "array",
+            "title": "Actions",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text_size",
+          "title_size",
+          "align",
+          "spacing",
+          "theme",
+          "accent",
+          "radius",
+          "kind",
+          "model",
+          "title",
+          "columns",
+          "filters",
+          "searchable",
+          "sortable",
+          "selection",
+          "pagination",
+          "density",
+          "actions"
+        ],
+        "title": "Table",
+        "description": "Show rows of one model. Use columns to limit fields or override their formatting."
+      },
+      "Text-Input": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "text",
+            "title": "Kind",
+            "default": "text"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "variant": {
+            "$ref": "#/components/schemas/TextVariant",
+            "default": "paragraph"
+          },
+          "tone": {
+            "$ref": "#/components/schemas/Tone",
+            "default": "neutral"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "Text",
+        "description": "Present a literal value as a paragraph, heading, Markdown or another text variant."
+      },
+      "Text-Output": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "text",
+            "title": "Kind",
+            "default": "text"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "variant": {
+            "$ref": "#/components/schemas/TextVariant",
+            "default": "paragraph"
+          },
+          "tone": {
+            "$ref": "#/components/schemas/Tone",
+            "default": "neutral"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text_size",
+          "title_size",
+          "align",
+          "spacing",
+          "theme",
+          "accent",
+          "radius",
+          "kind",
+          "value",
+          "variant",
+          "tone"
+        ],
+        "title": "Text",
+        "description": "Present a literal value as a paragraph, heading, Markdown or another text variant."
+      },
+      "TextVariant": {
+        "type": "string",
+        "enum": [
+          "markdown",
+          "heading",
+          "paragraph",
+          "caption",
+          "badge",
+          "quote",
+          "divider",
+          "alert",
+          "toast",
+          "skeleton",
+          "avatar"
+        ]
+      },
+      "Theme": {
+        "type": "string",
+        "enum": [
+          "system",
+          "light",
+          "dark"
+        ],
+        "title": "Theme",
+        "description": "Choose a light or dark palette, or follow the operating system."
+      },
+      "Tile-Input": {
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "span": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Span",
+            "default": 6
+          },
+          "height": {
+            "type": "integer",
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Height",
+            "default": 1
+          },
+          "collapsed": {
+            "type": "boolean",
+            "title": "Collapsed",
+            "default": false
+          },
+          "hidden": {
+            "type": "boolean",
+            "title": "Hidden",
+            "default": false
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "content": {
+            "$ref": "#/components/schemas/Component-Input"
+          },
+          "locked": {
+            "type": "boolean",
+            "title": "Locked",
+            "default": false
+          },
+          "min_span": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Min Span",
+            "default": 1
+          },
+          "max_span": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Max Span",
+            "default": 12
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "content"
+        ],
+        "title": "Tile",
+        "description": "Pair component content with an initial placement and immutable editing bounds."
+      },
+      "Tile-Output": {
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "span": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Span",
+            "default": 6
+          },
+          "height": {
+            "type": "integer",
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Height",
+            "default": 1
+          },
+          "collapsed": {
+            "type": "boolean",
+            "title": "Collapsed",
+            "default": false
+          },
+          "hidden": {
+            "type": "boolean",
+            "title": "Hidden",
+            "default": false
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "content": {
+            "$ref": "#/components/schemas/Component-Output"
+          },
+          "locked": {
+            "type": "boolean",
+            "title": "Locked",
+            "default": false
+          },
+          "min_span": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Min Span",
+            "default": 1
+          },
+          "max_span": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Max Span",
+            "default": 12
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "span",
+          "height",
+          "collapsed",
+          "hidden",
+          "title",
+          "content",
+          "locked",
+          "min_span",
+          "max_span"
+        ],
+        "title": "Tile",
+        "description": "Pair component content with an initial placement and immutable editing bounds."
+      },
+      "Tone": {
+        "type": "string",
+        "enum": [
+          "neutral",
+          "positive",
+          "warning",
+          "danger",
+          "info"
+        ]
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Values": {
+        "additionalProperties": {
+          "$ref": "#/components/schemas/JsonValue"
+        },
+        "type": "object",
+        "title": "Values",
+        "description": "The installed renderer accepts any application's validated input object."
+      },
+      "Viewer-Input": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "viewer",
+            "title": "Kind",
+            "default": "viewer"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "code",
+              "json",
+              "diff",
+              "terminal",
+              "summary",
+              "tool-call",
+              "logs"
+            ],
+            "title": "Variant"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "before": {
+            "type": "string",
+            "title": "Before",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "variant"
+        ],
+        "title": "Viewer",
+        "description": "Display static content or bind to a selected record."
+      },
+      "Viewer-Output": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "viewer",
+            "title": "Kind",
+            "default": "viewer"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "code",
+              "json",
+              "diff",
+              "terminal",
+              "summary",
+              "tool-call",
+              "logs"
+            ],
+            "title": "Variant"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "before": {
+            "type": "string",
+            "title": "Before",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text_size",
+          "title_size",
+          "align",
+          "spacing",
+          "theme",
+          "accent",
+          "radius",
+          "kind",
+          "variant",
+          "title",
+          "model",
+          "field",
+          "value",
+          "before"
+        ],
+        "title": "Viewer",
+        "description": "Display static content or bind to a selected record."
+      },
+      "Widget": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "input",
+          "textarea",
+          "editor",
+          "select",
+          "radio",
+          "multiselect",
+          "time",
+          "checkbox",
+          "switch",
+          "number",
+          "date",
+          "datetime",
+          "tags",
+          "url",
+          "email",
+          "password",
+          "range",
+          "color",
+          "object"
+        ]
+      },
+      "Workflow-Input": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "workflow",
+            "title": "Kind",
+            "default": "workflow"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "stepper",
+              "pipeline"
+            ],
+            "title": "Variant",
+            "default": "stepper"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Label"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Steps"
+          },
+          "current": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Current"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "steps",
+          "current"
+        ],
+        "title": "Workflow",
+        "description": "Show the current position in an ordered set of steps."
+      },
+      "Workflow-Output": {
+        "properties": {
+          "text_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Size"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spacing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Radius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "workflow",
+            "title": "Kind",
+            "default": "workflow"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "stepper",
+              "pipeline"
+            ],
+            "title": "Variant",
+            "default": "stepper"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Label"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Steps"
+          },
+          "current": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Current"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text_size",
+          "title_size",
+          "align",
+          "spacing",
+          "theme",
+          "accent",
+          "radius",
+          "kind",
+          "variant",
+          "steps",
+          "current",
+          "title"
+        ],
+        "title": "Workflow",
+        "description": "Show the current position in an ordered set of steps."
+      }
+    }
+  }
+}
