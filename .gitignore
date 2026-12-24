@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.*_cache/
+.coverage*
+dist/
+node_modules/
+*.tgz
+.env
+*.tsbuildinfo
+react/src/generated/check.js
+src/pysurface/static/
+.pysurface/
