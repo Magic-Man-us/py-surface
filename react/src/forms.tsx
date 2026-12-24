@@ -1,5 +1,6 @@
 import { useState, useId } from "react";
 import { parseJson, isRow, type Row, type Schema } from "./client.js";
+import { calendarInput } from "./timestamp.js";
 import { usePySurface } from "./context.js";
 
 function useCommand(operation: string, visibleKeys?: ReadonlySet<string>) {
@@ -325,7 +326,7 @@ function Input({
               ? "ISO time with optional UTC offset"
               : "")
         }
-        value={text}
+        value={widget === "date" ? calendarInput(text) : text}
         onChange={(e) => update(e.target.value)}
       />
     );
@@ -413,7 +414,10 @@ function Editor({
         }
       }}
     >
-      <fieldset className="pysurface-editor pysurface-stack" disabled={command.pending}>
+      <fieldset
+        className="pysurface-editor pysurface-stack"
+        disabled={command.pending}
+      >
         {n.title && <h2>{n.title}</h2>}
         {stale && (
           <div role="alert">

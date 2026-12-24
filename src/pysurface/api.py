@@ -96,12 +96,25 @@ class Service:
         read_manifest: Callable[[], Manifest] | None = None,
     ) -> APIRouter:
         """Build the typed routes, including the host identity check for embedded use."""
-        manifest = self.compile(app)
+        return self._router(self.compile(app), prefix=prefix, read_manifest=read_manifest)
+
+    def _router(
+        self,
+        manifest: Manifest,
+        *,
+        prefix: str = PREFIX,
+        read_manifest: Callable[[], Manifest] | None = None,
+        design: APIRouter | None = None,
+    ) -> APIRouter:
+        """Share one compiled snapshot or live builder reader with the isolated design tools."""
+        app = manifest.app
         current = read_manifest or (lambda: manifest)
         router = APIRouter(
             prefix=prefix, tags=[app.title], dependencies=[Depends(router_access(self.identity))]
         )
         self._mount_design(router, current)
+        if design is not None:
+            self._mount_design(design, current)
         router.add_api_route(SESSION, session, methods=["GET"], name="pysurface_session")
 
         for source in self.sources:

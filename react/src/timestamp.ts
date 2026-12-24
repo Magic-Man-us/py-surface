@@ -34,5 +34,15 @@ export function timestamp(text: string, dateOnly = false) {
   const offset = (zone.startsWith("-") ? -1 : 1) * (hours * 60 + minutes);
   const micros = Number(fraction.slice(0, 6).padEnd(6, "0"));
   const milliseconds = local - offset * 60_000 + Math.floor(micros / 1000);
-  return { date, milliseconds, remainder: micros % 1000 };
+  return {
+    date,
+    dateOnly: hour === undefined,
+    milliseconds,
+    remainder: micros % 1000,
+  };
+}
+
+/** A native date input requires hyphens even for valid compact calendar dates. */
+export function calendarInput(text: string) {
+  return timestamp(text, true)?.date ?? text;
 }

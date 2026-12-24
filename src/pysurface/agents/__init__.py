@@ -2,11 +2,11 @@
 
 import tomllib
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 import httpx2
 from fastmcp.client.transports import StreamableHttpTransport
-from pydantic import AliasPath, AnyHttpUrl, BaseModel, Field
+from pydantic import AliasPath, AnyHttpUrl, BaseModel, Field, TypeAdapter
 from pydantic_ai import Agent
 from pydantic_ai.mcp import MCPToolset
 from pydantic_ai.models import Model
@@ -16,6 +16,8 @@ _PACKAGE = Path(__file__).resolve().parent
 _ROOT = _PACKAGE if (_PACKAGE / "plugins").is_dir() else _PACKAGE.parents[2]
 _PLUGIN = _ROOT / "plugins" / "pysurface"
 type Role = Literal["author", "reviewer"]
+_ROLE = TypeAdapter(Role)
+_PORT = TypeAdapter(Annotated[int, Field(strict=True, ge=1, le=65535)])
 
 
 class _Profile(BaseModel):
@@ -43,8 +45,8 @@ class _Connection(BaseModel):
     url: AnyHttpUrl = Field(validation_alias=AliasPath("mcpServers", "pysurface", "url"))
 
 
-def endpoint() -> str:
-    """Read the same local streamable HTTP target that the portable plugin uses."""
+def endpoint(*, port: int | None = None) -> str:
+    """Resolve the plugin target, optionally overriding only its local port."""
     url = _Connection.model_validate_json((_PLUGIN / "mcp.json").read_bytes()).url
     if (
         url.host != "127.0.0.1"
@@ -57,6 +59,8 @@ def endpoint() -> str:
         or url.path != "/mcp/"
     ):
         raise ValueError("Use the local PySurface builder on 127.0.0.1 at /mcp/.")
+    if port is not None:
+        return f"{url.scheme}://{url.host}:{_PORT.validate_python(port)}{url.path}"
     return str(url)
 
 
@@ -74,16 +78,23 @@ def _local_client(
 
 
 def build_agent(
-    role: Role, model: Model | str, *, headers: dict[str, str] | None = None
+    role: Role,
+    model: Model | str,
+    *,
+    headers: dict[str, str] | None = None,
+    port: int | None = None,
 ) -> Agent[None, str]:
-    """Bind a host-selected model to one role. Create a fresh agent per authenticated user."""
-    if role not in ("author", "reviewer"):
-        raise ValueError("Expected author or reviewer")
+    """Bind one role to the local builder using the manifest or an explicit port.
+
+    Create a fresh agent per authenticated user. A port override applies only to
+    this agent, including the origin it uses when handing off draft links.
+    """
+    role = _ROLE.validate_python(role)
     profile = _ROOT / ".codex" / "agents" / f"pysurface-{role}.toml"
     settings = _Profile.model_validate(tomllib.loads(profile.read_text(encoding="utf-8")))
     skill = "author-pysurface" if role == "author" else "review-pysurface"
     instructions = (_PLUGIN / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
-    url = endpoint()
+    url = endpoint(port=port)
     transport = StreamableHttpTransport(url, headers=headers, httpx_client_factory=_local_client)
     tools: MCPToolset[None] = MCPToolset(transport, prefer_tasks=False)
     return Agent(

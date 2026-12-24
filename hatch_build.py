@@ -15,8 +15,16 @@ def require_renderer(bundle: Path) -> None:
         if index.is_file()
         else []
     )
+    # Vite names lazy modules in JS imports and CSS dependencies in preload lists.
+    # The HTML alone only references the startup bundle.
+    required = {bundle / asset for asset in assets}
+    for chunk in (bundle / "assets").glob("*.js"):
+        dependencies = findall(
+            r"""["'](?:\./|/?assets/)([\w.-]+\.(?:js|css))["']""", chunk.read_text(encoding="utf-8")
+        )
+        required.update(chunk.parent / name for name in dependencies)
     if not any(asset.endswith(".js") for asset in assets) or not all(
-        (bundle / asset).is_file() for asset in assets
+        path.is_file() for path in required
     ):
         raise RuntimeError(
             "Build the PySurface renderer first. Run npm --prefix react ci "

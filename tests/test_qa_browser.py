@@ -106,6 +106,12 @@ class BrowserTests(IsolatedAsyncioTestCase):
                 body = ""
             elif path == b"/missing":
                 status, body = "404 Not Found", ""
+            elif path == b"/long-label":
+                prefix = "X" * 256
+                body = (
+                    f'<button aria-label="{prefix} suffix">Long</button>'
+                    f'<button aria-label="{prefix}">Exact</button>'
+                )
             elif path == b"/many":
                 body = "<button>Repeat</button>" * 200
             elif path == b"/favicon.ico":
@@ -155,6 +161,10 @@ class BrowserTests(IsolatedAsyncioTestCase):
         metrics = await tab.metrics()
         assert metrics.documents and metrics.nodes and metrics.listeners
         assert metrics.heap_used_bytes > 0 and metrics.task_ms >= 0
+        # A clipped label could select another control with the same prefix.
+        long_label = await tab.navigate("/long-label")
+        assert long_label.truncated
+        assert [(c.name, c.index) for c in long_label.controls] == [("X" * 256, 0)]
         crowded = await tab.navigate("/many")
         assert crowded.truncated and len(crowded.controls) == 120
         await tab.close()

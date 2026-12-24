@@ -40,6 +40,8 @@ def test_configure(tmp_path: Path) -> None:
 
 
 def test_requires_explicit_origin(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="local origin"):
+        configure(tmp_path, "https://example.org")
     with (
         patch.object(sys, "argv", ["pysurface-qa", "--configure", str(tmp_path)]),
         pytest.raises(SystemExit) as error,

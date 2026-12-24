@@ -7,6 +7,7 @@ from .components import Board, Definition
 from .drafts import BoardEdit, Draft, InspectorEdit
 from .layouts import apply_layout
 from .project import Project, Snapshot
+from .query import validate_query
 from .schema import Manifest
 from .validate import walk
 
@@ -101,13 +102,11 @@ def _edit_target(draft: Draft, manifest: Manifest) -> dict[str, JsonValue] | Non
     apply_layout(board, edit.state)
     if board.model:
         source = manifest.sources[name_of(board.model)]
-        fields = {f.name for f in source.fields if f.operators}
-        for query in (edit.state.query, edit.pending):
-            if query and (
-                any(rule.field not in fields for group in query.groups for rule in group.rules)
-                or any(sort.field not in fields for sort in query.sort)
-            ):
-                raise ValueError("The draft references a missing query field")
+        validate_query(edit.state.query, source)
+        if edit.pending:
+            validate_query(edit.pending, source, pending=True)
+    elif edit.pending:
+        raise ValueError("The edited board no longer has a query source")
     return board.model_dump(mode="json")
 
 

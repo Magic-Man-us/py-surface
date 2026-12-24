@@ -1,6 +1,6 @@
 {
   "name": "@pysurface/react",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "description": "React renderer for PySurface",
   "type": "module",
   "files": [
@@ -22,7 +22,7 @@
   ],
   "scripts": {
     "test": "node --test tests.mjs",
-    "generate": "cd .. && uv run --inexact python -m scripts.generate && cd react && openapi-typescript src/generated/openapi.json -o src/generated/api.ts --default-non-nullable",
+    "generate": "cd .. && uv run --inexact python -m scripts.generate | openapi-typescript -o react/src/generated/api.ts --default-non-nullable",
     "check": "tsc --noEmit",
     "build": "npm run check && vite build && tsc -p tsconfig.lib.json && vite build --mode shell",
     "format": "prettier --write src/builder/* src/*.ts src/*.tsx src/*.css *.ts *.json *.mjs --ignore-path .prettierignore",

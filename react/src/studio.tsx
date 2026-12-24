@@ -2,6 +2,7 @@ import { useState, useEffect, useContext, useLayoutEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Settings2, Undo2, Redo2, Save, Braces } from "lucide-react";
 import {
+  downloadJson,
   validateRows,
   type BoardState,
   type QuerySpec,
@@ -26,16 +27,6 @@ function defaults(board: Schema["Board"]): BoardState {
       collapsed,
     })),
   };
-}
-
-function download(view: BoardState) {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(
-    new Blob([JSON.stringify(view, null, 2)], { type: "application/json" }),
-  );
-  link.download = view.name + ".json";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 export function Studio(props: BoardProps) {
@@ -268,7 +259,10 @@ function Editor({
             <Braces size={16} />
             Inspect JSON
           </button>
-          <button disabled={pending} onClick={() => download(current)}>
+          <button
+            disabled={pending}
+            onClick={() => downloadJson(current.name + ".json", current)}
+          >
             <Download size={16} />
             Export JSON
           </button>

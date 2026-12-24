@@ -2,14 +2,15 @@
 
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from fastapi import FastAPI
 from pydantic import JsonValue, RootModel
 
-from pysurface import BoardState, Command, Definition, Manifest, QueryRequest, QueryResult, Result
+from pysurface import Command, Definition, Manifest, Result, SQLiteLayouts
 from pysurface.api import ACTION, DATA, EVENTS, PREFERENCES, PREFIX, QUERY, ROOT, VALIDATE, Service
 from pysurface.authoring import DRAFT_ITEM, DRAFTS, EDITOR, EDITOR_QUERY, LAYOUT, authoring_router
-from pysurface.identity import SCOPE_HEADER, SCOPE_PARAM, SESSION, session
+from pysurface.identity import SCOPE_HEADER, SCOPE_PARAM, SESSION
 from pysurface.project import Project
 from pysurface.query import CALENDAR_PATTERN
 
@@ -22,20 +23,13 @@ class Payload(Command[Values]):
     """Use the actual command envelope for the shared transport."""
 
 
-def protocol() -> FastAPI:
+def protocol() -> dict[str, object]:
     """Parameterize the app-specific names in the OpenAPI description."""
     schema = FastAPI(
         title="PySurface protocol", version=str(Manifest.model_fields["version"].default)
     )
 
-    @schema.get(ROOT)
-    def manifest() -> Manifest:
-        raise RuntimeError("Schema export only")
-
-    @schema.post(PREFIX + VALIDATE, operation_id="validate_pysurface")
-    def validate(candidate: Definition) -> Manifest:
-        raise RuntimeError("Schema export only")
-
+    # Only these two routes have application-specific request or response models.
     @schema.get(DATA)
     def rows(name: str) -> list[dict[str, JsonValue]]:
         raise RuntimeError("Schema export only")
@@ -44,22 +38,25 @@ def protocol() -> FastAPI:
     def execute(name: str, body: Payload) -> Result:
         raise RuntimeError("Schema export only")
 
-    @schema.post(QUERY)
-    def query_rows(name: str, body: QueryRequest) -> QueryResult:
-        raise RuntimeError("Schema export only")
+    # Mount the same routes as the builder, including optional layout persistence.
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        service = Service(layouts=SQLiteLayouts(root / "layouts.sqlite3"))
+        project = Project(root / "site.json", service)
+        schema.include_router(
+            service.router(
+                Definition.empty("PySurface"), read_manifest=lambda: project.read().manifest
+            )
+        )
+        schema.include_router(authoring_router(project))
+        document = schema.openapi()
 
-    @schema.get(PREFERENCES)
-    def load(name: str) -> BoardState:
-        raise RuntimeError("Schema export only")
-
-    @schema.put(PREFERENCES)
-    def save(name: str, body: BoardState) -> BoardState:
-        raise RuntimeError("Schema export only")
-
-    schema.add_api_route(SESSION, session, methods=["GET"])
-    schema.include_router(authoring_router(Project(Path(), Service())))
-
-    return schema
+    # Runtime clients supply their own base URL. Builder routes are origin-relative.
+    document["paths"] = {
+        (path if path == PREFIX + VALIDATE else path.removeprefix(PREFIX) or ROOT): methods
+        for path, methods in document["paths"].items()
+    }
+    return document
 
 
 if __name__ == "__main__":
@@ -69,7 +66,6 @@ if __name__ == "__main__":
     def write(name: str, data: object) -> None:
         (dest / name).write_text(json.dumps(data, indent=2) + "\n")
 
-    write("openapi.json", protocol().openapi())
     schema = Manifest.model_json_schema(mode="serialization")
     write("schema.json", schema)
     definitions = schema["$defs"]
@@ -112,3 +108,5 @@ if __name__ == "__main__":
             ),
         },
     )
+    # Stream the intermediate OpenAPI document straight to openapi-typescript.
+    print(json.dumps(protocol()))

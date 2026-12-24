@@ -5,11 +5,9 @@
 AGENTS.md
 README.md
 THIRD_PARTY_NOTICES.txt
-docs/ROADMAP.md
 docs/agents.md
 docs/handbook.md
 docs/qa.md
-docs/review.md
 hatch_build.py
 plugins/pysurface/mcp.json
 plugins/pysurface/plugin.json
@@ -43,7 +41,6 @@ react/src/generated/api.ts
 react/src/generated/check.d.ts
 react/src/generated/endpoints.ts
 react/src/generated/limits.json
-react/src/generated/openapi.json
 react/src/generated/schema.json
 react/src/graph.tsx
 react/src/history.ts

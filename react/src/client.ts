@@ -34,6 +34,21 @@ export function parseJson(text: string): unknown {
   return data;
 }
 
+/** Let the browser start reading the JSON before releasing its object URL. */
+export function downloadJson(filename: string, value: unknown) {
+  const link = document.createElement("a");
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }),
+  );
+  link.href = url;
+  link.download = filename;
+  try {
+    link.click();
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+
 export function validateRows(
   name: string,
   source: Schema["SourceInfo"] | undefined,

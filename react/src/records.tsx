@@ -31,13 +31,19 @@ function Value({
       return <RichText value={s} />;
     case "boolean":
       return (
-        <span className="pysurface-pill" data-tone={value ? "positive" : "neutral"}>
+        <span
+          className="pysurface-pill"
+          data-tone={value ? "positive" : "neutral"}
+        >
           {value ? "Yes" : "No"}
         </span>
       );
     case "badge":
       return (
-        <span className="pysurface-pill" data-tone={column?.tones[s] ?? "neutral"}>
+        <span
+          className="pysurface-pill"
+          data-tone={column?.tones[s] ?? "neutral"}
+        >
           {s}
         </span>
       );
@@ -63,9 +69,9 @@ function Value({
       const instant = timestamp(s);
       if (instant)
         return (
-          <time dateTime={s}>
-            {s.length === 10
-              ? s
+          <time dateTime={instant.dateOnly ? instant.date : s}>
+            {instant.dateOnly
+              ? instant.date
               : new Date(instant.milliseconds).toLocaleString()}
           </time>
         );

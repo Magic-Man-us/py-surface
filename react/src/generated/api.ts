@@ -4,40 +4,6 @@
  */
 
 export interface paths {
-    "/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Manifest */
-        get: operations["manifest__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/pysurface/validate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Validate */
-        post: operations["validate_pysurface"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/data/{name}": {
         parameters: {
             query?: never;
@@ -72,7 +38,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/boards/{name}/query": {
+    "/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Describe Pysurface
+         * @description Inspect the current interface, public field types and operation descriptions.
+         */
+        get: operations["describe_pysurface"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pysurface/validate": {
         parameters: {
             query?: never;
             header?: never;
@@ -81,26 +67,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Query Rows */
-        post: operations["query_rows_boards__name__query_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/boards/{name}/layout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Load */
-        get: operations["load_boards__name__layout_get"];
-        /** Save */
-        put: operations["save_boards__name__layout_put"];
-        post?: never;
+        /**
+         * Validate Pysurface
+         * @description Check a proposed interface against the service without publishing it.
+         */
+        post: operations["validate_pysurface"];
         delete?: never;
         options?: never;
         head?: never;
@@ -115,11 +86,55 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Session
+         * Pysurface Session
          * @description Return a cache key scoped to the current identity and permission set.
          */
-        get: operations["session_session_get"];
+        get: operations["pysurface_session_api_pysurface_session_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/boards/{name}/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Query Rows
+         * @description Filter, sort and page the source attached to this board.
+         */
+        post: operations["query_board"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/boards/{name}/layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Layout
+         * @description Load this principal’s view or the declared defaults.
+         */
+        get: operations["read_layout"];
+        /**
+         * Save Layout
+         * @description Persist validated presentation preferences at the expected revision.
+         */
+        put: operations["save_layout"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2250,59 +2265,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    manifest__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Manifest"];
-                };
-            };
-        };
-    };
-    validate_pysurface: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Definition-Input"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Manifest"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     rows_data__name__get: {
         parameters: {
             query?: never;
@@ -2371,7 +2333,80 @@ export interface operations {
             };
         };
     };
-    query_rows_boards__name__query_post: {
+    describe_pysurface: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Manifest"];
+                };
+            };
+        };
+    };
+    validate_pysurface: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Definition-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Manifest"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pysurface_session_api_pysurface_session_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+        };
+    };
+    query_board: {
         parameters: {
             query?: never;
             header?: never;
@@ -2406,7 +2441,7 @@ export interface operations {
             };
         };
     };
-    load_boards__name__layout_get: {
+    read_layout: {
         parameters: {
             query?: never;
             header?: never;
@@ -2437,7 +2472,7 @@ export interface operations {
             };
         };
     };
-    save_boards__name__layout_put: {
+    save_layout: {
         parameters: {
             query?: never;
             header?: never;
@@ -2468,26 +2503,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    session_session_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Session"];
                 };
             };
         };

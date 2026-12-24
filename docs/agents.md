@@ -12,11 +12,11 @@ PySurface includes two optional agent roles. A Pydantic AI host and a Codex work
 Use the extracted PySurface release with Python 3.12 or newer and uv. From a Git checkout, first follow the [renderer build instructions](../README.md#develop-and-verify). Keep your service binding if the site uses application data.
 
 ```sh
-uv sync --locked --extra agents
+uv sync --locked --inexact --extra agents
 uv run --locked --extra agents pysurface builder site.json --mcp-drafts
 ```
 
-The builder listens on [loopback](http://127.0.0.1:8000/builder). A missing file creates a blank project. The MCP connection defaults to `http://127.0.0.1:8000/mcp/`. To change the port, edit `plugins/pysurface/mcp.json` before installing or building, then pass the matching `--port` to the builder.
+The builder listens on [loopback](http://127.0.0.1:8000/builder). A missing file creates a blank project. The MCP connection defaults to `http://127.0.0.1:8000/mcp/`. For a custom builder port, pass `--port` when starting the builder. In Python, pass the same integer as `port` to `build_agent`. This overrides only the current agent’s local connection and draft links. For Codex, set the matching URL in `plugins/pysurface/mcp.json` before installing the plugin.
 
 For server-enforced read-only access, replace `--mcp-drafts` with `--mcp`. This exposes only `describe_pysurface` and `validate_pysurface`. Omit both flags to disable MCP. A Codex-only installation requires just the `mcp` extra.
 
@@ -25,10 +25,10 @@ For server-enforced read-only access, replace `--mcp-drafts` with `--mcp`. This 
 For a host project, install the release wheel with its agent dependencies.
 
 ```sh
-uv pip install './dist/pysurface-0.11.0-py3-none-any.whl[agents]'
+uv pip install './dist/pysurface-0.11.1-py3-none-any.whl[agents]'
 ```
 
-Import `build_agent` from `pysurface.agents`. Call `build_agent(role, model, *, headers=None)` with `author` or `reviewer` and your host’s model or provider name. The returned native Pydantic AI agent supports `await agent.run(prompt)` and uses a filtered MCP toolset. Install the model provider dependencies in the host. Start a fresh agent for every identity and supply authorized headers at runtime. Avoid passing secrets in prompts.
+Import `build_agent` from `pysurface.agents`. Call `build_agent(role, model, *, headers=None, port=None)` with `author` or `reviewer` and your host’s model or provider name. The returned native Pydantic AI agent supports `await agent.run(prompt)` and uses a filtered MCP toolset. Install the model provider dependencies in the host. Start a fresh agent for every identity and supply authorized headers at runtime. Avoid passing secrets in prompts.
 
 When upgrading from a separate agent installation, create one clean environment with the unified wheel. Update Python imports and reinstall the local Codex marketplace from this checkout. FastMCP 4 handles the server and client in the same environment.
 

@@ -10,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 import type { QuerySpec, Schema } from "./client.js";
-import { timestamp } from "./timestamp.js";
+import { calendarInput } from "./timestamp.js";
 type Field = Schema["FieldInfo"];
 type Rule = Schema["Rule-Output"];
 type Group = Schema["Group-Output"];
@@ -106,7 +106,7 @@ function Predicate({
   const date = field.format === "date";
   // Native date inputs require separators even when the saved query omits them.
   const text = String(rule.value);
-  const value = date ? (timestamp(text, true)?.date ?? text) : text;
+  const value = date ? calendarInput(text) : text;
   const update = (value: Rule["value"]) => change({ ...rule, value });
   return (
     <div className="pysurface-tools pysurface-predicate">

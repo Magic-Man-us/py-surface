@@ -2,7 +2,7 @@
 
 PySurface is a local visual builder and a FastAPI runtime for versioned interface definitions. The builder edits a JSON file. The runtime reads that same file. React renders the checked definition using types generated from Python.
 
-Release 0.11.0 includes the optional agent plugin in the same Python distribution. It pairs renderer protocol 5 with deployment format 1. Upgrade Python and React together. Existing site JSON remains valid. See [upgrading to PySurface](docs/handbook.md#upgrading-to-pysurface) before opening an existing project with unsaved drafts or stored layouts.
+The optional agent plugin ships with PySurface. This release pairs renderer protocol 5 with deployment format 1. Upgrade Python and React together. Existing site JSON remains valid. See [upgrading to PySurface](docs/handbook.md#upgrading-to-pysurface) before opening an existing project with unsaved drafts or stored layouts.
 
 | Surface | Public name |
 | --- | --- |
@@ -16,10 +16,10 @@ Release 0.11.0 includes the optional agent plugin in the same Python distributio
 
 ## Start the builder
 
-Use Python 3.12 or newer and uv. From the extracted repository run this command.
+Use Python 3.12 or newer and uv. From a Git checkout, [build the renderer](#develop-and-verify) first. From a release ZIP, the renderer is ready. Run this command in the project root.
 
 ```sh
-uv run --no-project --with ./dist/pysurface-0.11.0-py3-none-any.whl pysurface builder site.json
+uv run --locked pysurface builder site.json
 ```
 
 Open [the builder](http://127.0.0.1:8000/builder). A missing file starts with one empty page. An existing file must validate before it opens. The packaged wheel includes the compiled frontend.
@@ -35,15 +35,15 @@ Wait for **Draft saved locally**. The builder stores the latest checkpoint in `.
 
 ### Review a proposed definition
 
-The optional builder command `uv run --extra mcp pysurface builder site.json --mcp-drafts` enables draft creation over MCP. Open a link to `/builder?draft=<id>` in the same workspace, choose **Review changes**, then **Open in editor**. Check the preview and choose **Save file** only when ready. The ordinary `--mcp` flag remains limited to inspection and validation. See [the handbook](docs/handbook.md) for permissions and the HTTP contract.
+The optional builder command `uv run --locked --extra mcp pysurface builder site.json --mcp-drafts` enables draft creation over MCP. Open a link to `/builder?draft=<id>` in the same workspace, choose **Review changes**, then **Open in editor**. Check the preview and choose **Save file** only when ready. The ordinary `--mcp` flag remains limited to inspection and validation. See [the handbook](docs/handbook.md) for permissions and the HTTP contract.
 
 ## Check and run the saved site
 
 Stop the builder with Ctrl+C. These commands run the installed package against the same file.
 
 ```sh
-uv run --no-project --with ./dist/pysurface-0.11.0-py3-none-any.whl pysurface check site.json
-uv run --no-project --with ./dist/pysurface-0.11.0-py3-none-any.whl pysurface serve site.json
+uv run --locked pysurface check site.json
+uv run --locked pysurface serve site.json
 ```
 
 Open [the running site](http://127.0.0.1:8000/). The serving process reads a startup snapshot. Restart it to load a new file. Editing endpoints exist only in builder mode. The CLI binds to loopback. Use `--port` to select a different port.
@@ -55,8 +55,6 @@ With no service, the editor supports unbound components and boards. To use live 
 The default loopback process is single-user. For a protected deployment configure `Service.identity` with a verified host resolver and add `--require-identity` to the CLI invocation. A host with an existing Starlette authentication backend can use `StarletteIdentity`. The application owns authentication, workspace membership, data access, command handlers and authorization. See [identity and access](docs/handbook.md#identity-and-access) for the required permissions. An optional layout store holds personal preferences. FastMCP and Projection Kit are independent extras.
 
 - [Configuration and service reference](docs/handbook.md)
-- [Review and verification](docs/review.md)
-- [Roadmap and acceptance criteria](docs/ROADMAP.md)
 - [React package](react/README.md)
 
 ## Local agent tools
@@ -76,7 +74,7 @@ uv run --locked --extra agents pysurface builder site.json --mcp-drafts
 Use Python 3.12+, uv and Node 20.19+ or 22.12+. The release wheel already contains the renderer. To build from a clean Git checkout, run the following steps in order. Editable installs allow code generation before the frontend exists. A wheel or source distribution requires the built renderer and its referenced assets.
 
 ```sh
-uv sync --locked --all-extras
+uv sync --locked
 npm --prefix react ci --no-audit --no-fund
 npm --prefix react run generate
 npm --prefix react run build
@@ -91,6 +89,6 @@ uv run --no-sync playwright install chromium
 bash scripts/verify.sh
 ```
 
-Set `CHROMIUM_PATH` to use an existing Chromium executable. The local checks regenerate contracts, verify Git drift, run lint and strict typing, enforce Python coverage, run Node tests and build both packages. The browser checks exercise the installed CLI from an isolated working directory. The release directory contains the deployment schema in `dist/definition.schema.json`.
+Set `CHROMIUM_PATH` to use an existing Chromium executable. The installed consumer checks use React 19 by default. Set `REACT_MAJOR=18` to test the other supported major version. The local checks regenerate contracts, verify Git drift, run lint and strict typing, enforce Python coverage, run Node tests and build both packages. The browser checks exercise the installed CLI from an isolated working directory. The release directory contains the deployment schema in `dist/definition.schema.json`.
 
 After all checks pass, the script writes a single PySurface ZIP to `dist/`. The source list in `scripts/release-files.txt` is reviewed alongside changes that add, remove or rename files. The release check compares installed package contents with the source and built assets. It excludes sibling projects, local state and repository history.

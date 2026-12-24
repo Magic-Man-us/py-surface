@@ -73,3 +73,12 @@ def test_distribution_requires_the_compiled_renderer(tmp_path: Path) -> None:
         require_renderer(tmp_path)
     (assets / "style.css").touch()
     require_renderer(tmp_path)
+
+    (assets / "index.js").write_text('import("./editor.js")')
+    with pytest.raises(RuntimeError, match="renderer"):
+        require_renderer(tmp_path)
+    (assets / "editor.js").write_text('const deps = ["assets/editor.css"]')
+    with pytest.raises(RuntimeError, match="renderer"):
+        require_renderer(tmp_path)
+    (assets / "editor.css").touch()
+    require_renderer(tmp_path)

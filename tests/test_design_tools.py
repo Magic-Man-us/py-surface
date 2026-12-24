@@ -1,33 +1,75 @@
 """Exercise MCP discovery and validation against an actual, changing builder project."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import TYPE_CHECKING
 from unittest import IsolatedAsyncioTestCase
 
 import pytest
+from fastapi import FastAPI, Request
 
 import pysurface as ps
 
+if TYPE_CHECKING:
+    from httpx2 import AsyncClient
+    from mcp import ClientSession
+
+
+@asynccontextmanager
+async def connect(
+    app: FastAPI, *, headers: dict[str, str] | None = None
+) -> AsyncIterator[tuple["AsyncClient", "ClientSession"]]:
+    """Exercise HTTP and MCP through the same ASGI lifespan and identity."""
+    from httpx2 import ASGITransport, AsyncClient
+    from mcp import ClientSession
+    from mcp.client.streamable_http import streamable_http_client
+
+    async with (
+        app.router.lifespan_context(app),
+        AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test", headers=headers
+        ) as http,
+        streamable_http_client("http://test/mcp/", http_client=http) as (read, write),
+        ClientSession(read, write) as client,
+    ):
+        await client.initialize()
+        yield http, client
+
 
 class DesignTools(IsolatedAsyncioTestCase):
-    async def test_streamable_editor_tracks_disk_and_never_publishes(self) -> None:
+    @classmethod
+    def setUpClass(cls) -> None:
         pytest.importorskip("fastmcp")
-        from httpx2 import ASGITransport, AsyncClient
-        from mcp import ClientSession
-        from mcp.client.streamable_http import streamable_http_client
 
+    async def test_runtime_and_mcp_share_one_compiled_snapshot(self) -> None:
+        class Card(ps.Contract):
+            label: str
+
+        node = ps.Extension(name="Card", props={"label": "Original"})
+        site = ps.Definition(
+            title="Site", navigation=(ps.Route(path="/", page=ps.Page(title="Page", layout=node)),)
+        )
+        service = ps.Service(extensions=(ps.ExtensionSpec("Card", Card),))
+        app = ps.create_api(service, site, mcp=True)
+        # Frozen Pydantic models can still contain mutable JSON properties.
+        node.props["label"] = "Changed after mounting"
+        async with connect(app) as (http, client):
+            manifest = (await http.get("/api/pysurface")).json()
+            assert (
+                manifest["app"]["navigation"][0]["page"]["layout"]["props"]["label"] == "Original"
+            )
+            description = await client.call_tool("describe_pysurface", {})
+            assert description.structured_content == manifest
+
+    async def test_streamable_editor_tracks_disk_and_never_publishes(self) -> None:
         with TemporaryDirectory() as root:
             path = Path(root) / "site.json"
             (Path(root) / "index.html").touch()
             path.write_text(ps.Definition.empty("Original").model_dump_json())
             app = ps.builder_app(path, directory=Path(root), mcp=True)
-            async with (
-                app.router.lifespan_context(app),
-                AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http,
-                streamable_http_client("http://test/mcp/", http_client=http) as (read, write),
-                ClientSession(read, write) as client,
-            ):
-                await client.initialize()
+            async with connect(app) as (http, client):
                 names = {tool.name for tool in (await client.list_tools()).tools}
                 assert names == {"describe_pysurface", "validate_pysurface"}
                 initial = await client.call_tool("describe_pysurface", {})
@@ -54,19 +96,12 @@ class DesignTools(IsolatedAsyncioTestCase):
                 assert path.read_text() == "{"
 
     async def test_create_only_proposals_use_the_authenticated_partition(self) -> None:
-        pytest.importorskip("fastmcp")
-        from fastapi import Request
-        from httpx2 import ASGITransport, AsyncClient
-        from mcp import ClientSession
-        from mcp.client.streamable_http import streamable_http_client
-
-        from pysurface.identity import Permission
 
         async def actor(request: Request) -> ps.Identity:
-            grants = {Permission.READ, Permission.MCP}
+            grants = {ps.Permission.READ, ps.Permission.MCP}
             subject = request.headers["subject"]
             if subject != "reader":
-                grants.add(Permission.EDIT)
+                grants.add(ps.Permission.EDIT)
             return ps.Identity(
                 tenant="tenant",
                 workspace="workspace",
@@ -81,17 +116,7 @@ class DesignTools(IsolatedAsyncioTestCase):
                 path, directory=Path(root), service=ps.Service(identity=actor), mcp_drafts=True
             )
             original = path.read_bytes()
-            async with (
-                app.router.lifespan_context(app),
-                AsyncClient(
-                    transport=ASGITransport(app=app),
-                    base_url="http://test",
-                    headers={"subject": "alice"},
-                ) as http,
-                streamable_http_client("http://test/mcp/", http_client=http) as (read, write),
-                ClientSession(read, write) as client,
-            ):
-                await client.initialize()
+            async with connect(app, headers={"subject": "alice"}) as (http, client):
                 tools = (await client.list_tools()).tools
                 assert {tool.name for tool in tools} == {
                     "describe_pysurface",

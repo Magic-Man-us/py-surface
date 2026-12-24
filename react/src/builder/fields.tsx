@@ -6,11 +6,7 @@ import {
   type Manifest,
   type Schema,
 } from "../client";
-import {
-  useInspectorDraft,
-  type InspectorRecovery,
-  type InspectorValues,
-} from "./inspector-draft";
+import type { InspectorDraft, InspectorValues } from "./inspector-draft";
 import schema from "../generated/schema.json";
 
 type Property = {
@@ -29,7 +25,7 @@ const mapping: Record<string, string> =
   schema.$defs.Component.discriminator.mapping;
 const dereference = (spec: Property) =>
   spec.$ref ? (defs[spec.$ref.split("/").at(-1)!] ?? spec) : spec;
-export const designFields = Object.keys(schema.$defs.Defaults.properties);
+const designFields = Object.keys(schema.$defs.Defaults.properties);
 export const human = (key: string) =>
   key.replace(/_/g, " ").replace(/^./, (x) => x.toUpperCase());
 /** Graph endpoints accept identifiers. Other charts plot a numeric measure. */
@@ -57,7 +53,8 @@ function properties(type: string) {
   const name = mapping[type]?.split("/").at(-1) ?? type;
   return defs[name]?.properties ?? {};
 }
-type Props = InspectorRecovery & {
+type Props = {
+  draft: InspectorDraft;
   type: string;
   item: Record<string, unknown>;
   manifest: Manifest;
@@ -84,12 +81,10 @@ export function Fields({
   apply,
   pending,
   cancel,
-  recovered,
-  capture,
+  draft,
 }: Props) {
   const [error, report] = useState("");
   const spec = properties(type);
-  const draft = useInspectorDraft({ recovered, capture });
   const model = draft.text("model", String(item.model ?? ""));
   const variant = draft.text("variant", String(item.variant ?? ""));
   const operation = draft.text("operation", String(item.operation ?? ""));
@@ -294,19 +289,18 @@ export function DocumentEditor({
   apply,
   pending,
   cancel,
-  capture,
-  recovered,
-}: InspectorRecovery & {
+  draft,
+}: {
+  draft: InspectorDraft;
   value: unknown;
   apply: (next: unknown) => void;
   pending: (v: boolean) => void;
   cancel: () => void;
 }) {
-  const [text, set] = useState(() =>
-    typeof recovered?.document === "string"
-      ? recovered.document
-      : JSON.stringify(value, null, 2),
-  );
+  const text =
+    typeof draft.values.document === "string"
+      ? draft.values.document
+      : JSON.stringify(value, null, 2);
   const [error, report] = useState("");
   return (
     <form
@@ -332,8 +326,7 @@ export function DocumentEditor({
           rows={24}
           value={text}
           onChange={(e) => {
-            set(e.target.value);
-            capture({ document: e.target.value });
+            draft.update({ document: e.target.value });
             pending(true);
           }}
         />

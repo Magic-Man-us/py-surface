@@ -8,12 +8,12 @@ from tempfile import NamedTemporaryFile
 
 from filelock import FileLock
 
-from .server import create_server
+from .browser import local_origin
 
 
 def configure(project: Path, origin: str) -> Path:
     """Add only the local browser QA entry. Preserve all other project settings."""
-    create_server(origin)
+    local_origin(origin)
     args = ["-I", "-m", "pysurface.qa.cli", "--origin", origin]
     block = (
         "[mcp_servers.pysurface_qa]\n"

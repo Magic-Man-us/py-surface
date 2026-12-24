@@ -1,9 +1,9 @@
 import { useCheckpoint } from "./use-checkpoint";
-import type { Checkpoints, Resume } from "./checkpoints";
-import type { InspectorValues } from "./inspector-draft";
+import type { Resume } from "./checkpoints";
+import { useInspectorDraft } from "./inspector-draft";
 import { useState, useEffect, useMemo } from "react";
 import { same, useHistory } from "../history";
-import { isRow, type BoardState, type Schema } from "../client";
+import { downloadJson, isRow, type BoardState, type Schema } from "../client";
 import {
   at,
   type BuilderClient,
@@ -21,13 +21,13 @@ export const errorText = (error: unknown) =>
 export function useEditor(
   initial: Snapshot,
   client: BuilderClient,
-  store: Checkpoints,
   resume?: Resume,
 ) {
   const recovery = resume?.recovery;
   const inspector =
     recovery?.edit?.kind === "inspector" ? recovery.edit : undefined;
-  const [inputs, capture] = useState<InspectorValues>(inspector?.values ?? {});
+  const fields = useInspectorDraft(inspector?.values);
+  const inputs = fields.values;
   const [saved, setSaved] = useState(initial);
   const {
     current: manifest,
@@ -80,10 +80,10 @@ export function useEditor(
           : null),
     };
   }, [dirty, staged, draft, inputs, saved, app, route.path, target]);
-  const checkpoint = useCheckpoint(store, resume?.receipt, workingDraft);
+  const checkpoint = useCheckpoint(client.store, resume?.receipt, workingDraft);
 
   function pick(path: Path, type: string) {
-    capture({});
+    fields.clear();
     select({ path, type });
     reset((s) => s + 1);
     pending(type === "Insert" || type === "New page");
@@ -179,15 +179,6 @@ export function useEditor(
     if (!busy && !draft && board === state.name)
       void accept(app, defaults, page, state);
   }
-  function exportFile() {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(
-      new Blob([JSON.stringify(app, null, 2)], { type: "application/json" }),
-    );
-    a.download = saved.filename;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  }
   async function save() {
     wait(true);
     try {
@@ -231,7 +222,7 @@ export function useEditor(
       applyLayout,
     },
     checkpoint,
-    inspector: { recovered: inputs, capture },
+    inspector: fields,
     session,
     target,
     selected,
@@ -243,7 +234,7 @@ export function useEditor(
     undo: undo && (() => restore(undo())),
     redo: redo && (() => restore(redo())),
     save,
-    exportFile,
+    exportFile: () => downloadJson(saved.filename, app),
     pick,
     pending,
     accept,

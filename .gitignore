@@ -11,3 +11,5 @@ node_modules/
 react/src/generated/check.js
 src/pysurface/static/
 .pysurface/
+/.codex/config.toml
+/.codex/pysurface-qa.lock

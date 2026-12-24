@@ -270,7 +270,22 @@ class DraftTests(IsolatedAsyncioTestCase):
     async def test_obsolete_edits_remain_exportable(self) -> None:
         state = ps.initial_state(board_of(site()))
         inspector = InspectorEdit(kind="inspector", path=("navigation", 5), panel="Page", values={})
+        obsolete_query = ps.Query(groups=(ps.Group(rules=(ps.Rule(field="id", value=123),)),))
+        unsupported = PendingQuery(
+            groups=(ps.Group(rules=(ps.Rule(field="id", op="gt", value="X"),)),)
+        )
+        static_board = board_of(site()).model_copy(update={"model": None})
+        static_page = ps.Page(title="Static", layout=static_board)
+        static_site = ps.Definition(
+            title="Site", navigation=(ps.Route(path="/", page=static_page),)
+        )
         obsolete = (
+            self.draft(static_site, BoardEdit(kind="board", state=state, pending=PendingQuery())),
+            self.draft(
+                site(),
+                BoardEdit(kind="board", state=state.model_copy(update={"query": obsolete_query})),
+            ),
+            self.draft(site(), BoardEdit(kind="board", state=state, pending=unsupported)),
             self.draft(site(), inspector),
             self.draft(site(), inspector.model_copy(update={"path": ("title",)})),
             self.draft(site(), inspector, route="/missing"),

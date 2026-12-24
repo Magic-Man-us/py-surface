@@ -1,5 +1,5 @@
 import { Fragment, lazy, Suspense, useState, useEffect, useRef } from "react";
-import type { Schema } from "../client";
+import { downloadJson, type Schema } from "../client";
 import type { Checkpoints, Resume } from "./checkpoints";
 import { errorText } from "./use-editor";
 
@@ -83,16 +83,7 @@ export function RecoveryShelf({
         await store.discard(receipt);
         set((rows) => rows?.filter((i) => i.id !== receipt.id));
       } else {
-        const data = await store.download(receipt);
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(
-          new Blob([JSON.stringify(data, null, 2)], {
-            type: "application/json",
-          }),
-        );
-        link.download = receipt.id + ".draft.json";
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        downloadJson(receipt.id + ".draft.json", await store.download(receipt));
       }
     } catch (e) {
       report(errorText(e));
@@ -163,7 +154,10 @@ export function RecoveryShelf({
               {linked && <a href="/builder">All drafts</a>}
             </div>
             {open && (
-              <section className="pysurface-builder-review" aria-label="Definition changes">
+              <section
+                className="pysurface-builder-review"
+                aria-label="Definition changes"
+              >
                 <strong>Saved file → draft</strong> · Opening a draft leaves the
                 saved file unchanged.
                 {!!open.conflicts.length && (

@@ -186,19 +186,30 @@ def main() -> None:
 
     from scripts.browser import audit, launch
 
+    def compact_dates(route: Route) -> None:
+        """An unzoned date stays on its calendar day even west of UTC."""
+        response = route.fetch()
+        rows = response.json()
+        for row in rows:
+            row["day"] = row["day"].replace("-", "")
+        route.fulfill(response=response, json=rows)
+
     with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, PYTHONPATH=root):
         path = Path(root) / "project.json"
         path.write_text(definition().model_dump_json(), encoding="utf-8")
         path.with_name("acceptance.py").write_bytes(Path(__file__).read_bytes())
         with sync_playwright() as driver, launch("serve", path) as url:
             browser = driver.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
-            page = browser.new_page()
+            page = browser.new_page(timezone_id="America/New_York")
+            page.route("**/data/constructor", compact_dates, times=1)
             errors: list[str] = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(url)
             details = page.locator("aside")
             choose = page.get_by_role("button", name="Choose", exact=True)
             expect(details).to_contain_text("First")
+            expect(details.locator("time")).to_have_text("2026-04-01")
+            expect(details.locator("time")).to_have_attribute("datetime", "2026-04-01")
             page.get_by_role("link", name="Records").click()
             expect(page).to_have_url(url + "/#/")
             expect(details).to_contain_text("First")

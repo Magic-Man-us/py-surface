@@ -165,6 +165,10 @@ def edit(page: Page, url: str, path: Path) -> None:
     click("Save file")
     expect(page.get_by_text("Saved to disk")).to_be_visible()
     data = Definition.model_validate_json(path.read_bytes())
+    with page.expect_download() as export:
+        header.get_by_role("button", name="Export", exact=True).click()
+    assert export.value.suggested_filename == path.name
+    assert Definition.model_validate_json(export.value.path().read_bytes()) == data
     assert data.defaults.text_size == "lg" and len(data.navigation) == 2
     assert "text_size" not in data.navigation[0].page.layout.model_fields_set
     assert '"span": 7' in path.read_text()

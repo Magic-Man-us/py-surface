@@ -23,9 +23,8 @@ import {
   type Snapshot,
 } from "./project";
 import type { Connection } from "../session";
-import type { Checkpoints, Resume } from "./checkpoints";
+import type { Resume } from "./checkpoints";
 import { RecoveryShelf } from "./recovery";
-import { useInspectorDraft } from "./inspector-draft";
 import { Fields, DocumentEditor, human } from "./fields";
 import { Insert } from "./insert";
 import { Tree, canInsert } from "./tree";
@@ -49,7 +48,6 @@ export function Editor({ connection }: { connection: Connection }) {
       key={resume ? resume.receipt.id + resume.receipt.sequence : "editor"}
       initial={resume?.recovery.saved ?? initial}
       client={client}
-      store={client.store}
       resume={resume}
       recover={(value) => {
         const route = value.recovery.route;
@@ -74,17 +72,15 @@ export function Editor({ connection }: { connection: Connection }) {
 function Workspace({
   initial,
   client,
-  store,
   resume,
   recover,
 }: {
   initial: Snapshot;
   client: BuilderClient;
-  store: Checkpoints;
   resume?: Resume;
   recover: (v: Resume) => void;
 }) {
-  const state = useEditor(initial, client, store, resume);
+  const state = useEditor(initial, client, resume);
   const {
     saved,
     route,
@@ -180,7 +176,7 @@ function Workspace({
         </div>
       )}
       {!dirty && !locked && state.checkpoint.ready && (
-        <RecoveryShelf store={store} recover={recover} />
+        <RecoveryShelf store={client.store} recover={recover} />
       )}
       {state.error && (
         <div className="pysurface-builder-error" role="alert">
@@ -304,7 +300,6 @@ function Inspector({ state }: { state: ReturnType<typeof useEditor> }) {
     insert,
     defaults,
   } = state;
-  const pageDraft = useInspectorDraft(state.inspector);
   if (target.type === "New page")
     return (
       <form
@@ -331,11 +326,11 @@ function Inspector({ state }: { state: ReturnType<typeof useEditor> }) {
       >
         <label>
           Page title
-          <input {...pageDraft.input("title")} required />
+          <input {...state.inspector.input("title")} required />
         </label>
         <label>
           Path
-          <input {...pageDraft.input("path", "/")} required />
+          <input {...state.inspector.input("path", "/")} required />
         </label>
         <div className="pysurface-builder-actions">
           <button className="pysurface-builder-primary">Create page</button>
@@ -348,7 +343,7 @@ function Inspector({ state }: { state: ReturnType<typeof useEditor> }) {
   if (target.type === "Insert")
     return (
       <Insert
-        {...state.inspector}
+        draft={state.inspector}
         manifest={manifest}
         widget={isRow(selected) && selected.kind === "board"}
         insideWidget={target.path.includes("widgets")}
@@ -359,7 +354,7 @@ function Inspector({ state }: { state: ReturnType<typeof useEditor> }) {
   if (target.type === "JSON")
     return (
       <DocumentEditor
-        {...state.inspector}
+        draft={state.inspector}
         value={app}
         apply={(value) => void accept(value, defaults)}
         pending={pending}
@@ -395,7 +390,7 @@ function Inspector({ state }: { state: ReturnType<typeof useEditor> }) {
         </div>
       )}
       <Fields
-        {...state.inspector}
+        draft={state.inspector}
         type={target.type}
         item={selected}
         manifest={manifest}

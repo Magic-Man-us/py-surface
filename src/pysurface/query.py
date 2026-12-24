@@ -147,8 +147,8 @@ def _value(value: object, info: "FieldInfo") -> str | float | int | bool:
     raise ValueError(f"Invalid value for {info.label}")
 
 
-def validate_query(query: Query, source: "SourceInfo") -> None:
-    """Check fields, operators and typed values before reading any records."""
+def validate_query(query: Query, source: "SourceInfo", *, pending: bool = False) -> None:
+    """Check bindings and values. A restored pending edit may contain incomplete input."""
     fields = {f.name: f for f in source.fields if f.operators}
     for sort in query.sort:
         if sort.field not in fields:
@@ -158,7 +158,7 @@ def validate_query(query: Query, source: "SourceInfo") -> None:
             info = fields.get(rule.field)
             if not info or rule.op not in info.operators:
                 raise ValueError(f"Unsupported comparison on {rule.field}")
-            if rule.value is not None:
+            if not pending and rule.value is not None:
                 _value(rule.value, info)
 
 

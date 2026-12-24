@@ -32,15 +32,16 @@ export PYSURFACE_CLI="$consumer/.venv/bin/pysurface"
     uv run --no-sync python -m "scripts.$suite"
   done
 )
-# Run the actual server and both agent roles from one isolated installed package.
-(cd "$root" && UV_PROJECT_ENVIRONMENT="$consumer/.venv" uv sync --locked --no-install-project --extra agents --no-dev)
-uv pip install --no-deps "$root/dist/pysurface-$version-py3-none-any.whl"
-uv pip check
+# Replace the base environment with each extra in isolation. Always exercise
+# the built wheel, never the editable checkout or another agent environment.
+install_extra() {
+  (cd "$root" && UV_PROJECT_ENVIRONMENT="$consumer/.venv" uv sync --locked --no-install-project --extra "$1" --no-dev)
+  uv pip install --no-deps "$root/dist/pysurface-$version-py3-none-any.whl"
+  uv pip check
+}
+install_extra agents
 .venv/bin/python -I -m unittest discover -s "$root/tests" -p test_agents.py -v
-# Verify browser QA also works independently of the AI dependencies.
-(cd "$root" && UV_PROJECT_ENVIRONMENT="$consumer/.venv" uv sync --locked --no-install-project --extra qa --no-dev)
-uv pip install --no-deps "$root/dist/pysurface-$version-py3-none-any.whl"
-uv pip check
+install_extra qa
 (cd "$root" && uv run --no-sync python -m scripts.qa_acceptance)
 react_major="${REACT_MAJOR:-19}"
 npm init -y >/dev/null

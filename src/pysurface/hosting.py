@@ -13,6 +13,7 @@ from .authoring import authoring_router, read_snapshot
 from .components import Definition
 from .identity import Permission, require
 from .project import Project
+from .schema import Manifest
 from .telemetry import Observer, RequestMiddleware, log_request
 
 
@@ -24,17 +25,13 @@ def create_api(
     observe: Observer = log_request,
 ) -> FastAPI:
     """Load a checked definition once and mount only the runtime API."""
-    site = (
-        Definition.model_validate_json(definition.read_bytes())
-        if isinstance(definition, Path)
-        else definition
-    )
+    site = service.compile(definition.read_bytes() if isinstance(definition, Path) else definition)
     return _host(service, site, mcp, observe)
 
 
 def _host(
     service: Service,
-    site: Definition,
+    site: Manifest,
     mcp: bool,
     observe: Observer,
     project: Project | None = None,
@@ -49,22 +46,21 @@ def _host(
         else:
             yield
 
-    app = FastAPI(title=site.title, lifespan=lifespan)
+    app = FastAPI(title=site.app.title, lifespan=lifespan)
     app.add_middleware(RequestMiddleware, observe=observe, identity=service.identity)
     current = (lambda: read_snapshot(project).manifest) if project else None
-    app.include_router(service.router(site, read_manifest=current))
+    design = APIRouter(prefix=PREFIX) if mcp else None
+    app.include_router(service._router(site, read_manifest=current, design=design))
     if project:
         app.include_router(
             authoring_router(project), dependencies=[Depends(require(Permission.EDIT))]
         )
-    if mcp:
+    if design is not None:
         from .mcp import design_tools, guarded_mount
 
         # The internal client gets only selected handlers, never caller credentials.
-        internal = FastAPI(title=site.title)
+        internal = FastAPI(title=site.app.title)
         internal.add_middleware(RequestMiddleware, observe=observe)
-        design = APIRouter(prefix=PREFIX)
-        service._mount_design(design, current or (lambda: service.compile(site)))
         internal.include_router(design)
         tools = design_tools(internal, project=project if mcp_drafts else None).http_app(
             path="/", stateless_http=True
@@ -112,7 +108,7 @@ def builder_app(
     project = Project(path.resolve(), service)
     initial = project.initialize()
     app = _host(
-        service, initial.manifest.app, mcp or mcp_drafts, observe, project, mcp_drafts=mcp_drafts
+        service, initial.manifest, mcp or mcp_drafts, observe, project, mcp_drafts=mcp_drafts
     )
 
     @app.get("/builder", include_in_schema=False, dependencies=[Depends(require(Permission.EDIT))])

@@ -1,17 +1,18 @@
-"""Drive native Pydantic AI tool calls over HTTP against an installed builder."""
+"""Drive native Pydantic AI tool calls over HTTP against a temporary builder."""
 
 import asyncio
 import json
-import os
 import socket
 import tempfile
 import tomllib
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from importlib.resources import files
 from pathlib import Path
-from typing import Literal
 from unittest import IsolatedAsyncioTestCase, SkipTest, TestCase
 from unittest.mock import patch
+
+import uvicorn
 
 try:
     import httpx2
@@ -29,6 +30,7 @@ from pydantic_ai.messages import (
     ToolReturnPart,
 )
 
+from pysurface import builder_app
 from pysurface.agents import build_agent, endpoint
 
 
@@ -48,6 +50,14 @@ class PluginContract(TestCase):
                     (Path(tmp) / "mcp.json").write_text(json.dumps(config), encoding="utf-8")
                     with self.assertRaises(ValueError):
                         endpoint()
+
+    def test_port_override_is_local_and_per_agent(self) -> None:
+        original = endpoint()
+        self.assertEqual(endpoint(port=8765), "http://127.0.0.1:8765/mcp/")
+        for invalid in (0, -1, 65536, True):
+            with self.subTest(port=invalid), self.assertRaises(ValueError):
+                endpoint(port=invalid)
+        self.assertEqual(endpoint(), original)
 
     def test_local_marketplace_and_skills(self) -> None:
         """Check project-local discovery without installing anything globally."""
@@ -80,54 +90,39 @@ class PluginContract(TestCase):
 class Integration(IsolatedAsyncioTestCase):
     @asynccontextmanager
     async def builder(
-        self, mode: Literal["--mcp", "--mcp-drafts"]
+        self, *, drafts: bool = False
     ) -> AsyncIterator[tuple[httpx2.AsyncClient, Path]]:
-        """Start one CLI process for this test and close it even after a failure."""
-        self.assertTrue(endpoint().endswith("/mcp/"))
+        """Serve the real MCP routes on one bound socket, independent of compiled assets."""
         with tempfile.TemporaryDirectory() as tmp, socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
-            port = sock.getsockname()[1]
-            sock.close()
-            origin = f"http://127.0.0.1:{port}"
+            origin = f"http://127.0.0.1:{sock.getsockname()[1]}"
+            directory = None
+            if not files("pysurface").joinpath("static/index.html").is_file():
+                # MCP is independent of the renderer in a fresh source checkout.
+                directory = Path(tmp) / "static"
+                directory.mkdir()
+                (directory / "index.html").touch()
             file = Path(tmp) / "review.json"
-            command = [
-                os.environ.get("PYSURFACE_CLI", "pysurface"),
-                "builder",
-                str(file),
-                "--port",
-                str(port),
-                mode,
-            ]
-            server = await asyncio.create_subprocess_exec(
-                *command, cwd=tmp, stdout=asyncio.subprocess.DEVNULL
+            app = builder_app(file, directory=directory, mcp=True, mcp_drafts=drafts)
+            server = uvicorn.Server(
+                uvicorn.Config(app, log_config=None, access_log=False, ws="none")
             )
+            running = asyncio.create_task(server.serve(sockets=[sock]))
             try:
-                async with httpx2.AsyncClient(base_url=origin, trust_env=False) as http:
-                    for _ in range(200):
-                        if server.returncode is not None:
+                async with asyncio.timeout(20):
+                    while not server.started:
+                        if running.done():
                             self.fail("The builder exited before it was ready")
-                        try:
-                            if (await http.get("/api/builder")).is_success:
-                                break
-                        except httpx2.ConnectError:
-                            pass
-                        await asyncio.sleep(0.1)
-                    else:
-                        self.fail("The builder did not become ready")
-                    with patch("pysurface.agents.endpoint", return_value=origin + "/mcp/"):
-                        yield http, file
+                        await asyncio.sleep(0.01)
+                async with httpx2.AsyncClient(base_url=origin, trust_env=False) as http:
+                    yield http, file
             finally:
-                if server.returncode is None:
-                    server.terminate()
-                try:
-                    await asyncio.wait_for(server.wait(), timeout=5)
-                except TimeoutError:
-                    server.kill()
-                    await server.wait()
+                server.should_exit = True
+                await asyncio.wait_for(running, timeout=5)
 
     async def test_review_only(self) -> None:
         """The reviewer must work with the production two-tool surface."""
-        async with self.builder("--mcp") as (http, file):
+        async with self.builder() as (http, file):
             original = file.read_bytes()
             saved = (await http.get("/api/builder")).json()["manifest"]
 
@@ -146,16 +141,16 @@ class Integration(IsolatedAsyncioTestCase):
                 self.assertEqual(part.tool_name, "validate_pysurface")
                 return ModelResponse(parts=[TextPart("Verified")])
 
-            result = await build_agent("reviewer", FunctionModel(review)).run(
-                "Review the saved site."
-            )
+            result = await build_agent(
+                "reviewer", FunctionModel(review), port=http.base_url.port
+            ).run("Review the saved site.")
             self.assertEqual(result.output, "Verified")
             self.assertEqual(file.read_bytes(), original)
             self.assertEqual((await http.get("/api/builder/drafts")).json(), [])
 
     async def test_review_and_propose(self) -> None:
         """Exercise both roles with a deterministic model and an actual disposable project."""
-        async with self.builder("--mcp-drafts") as (http, file):
+        async with self.builder(drafts=True) as (http, file):
             await self.exercise_roles(http, file)
 
     async def exercise_roles(self, http: httpx2.AsyncClient, file: Path) -> None:
@@ -176,6 +171,9 @@ class Integration(IsolatedAsyncioTestCase):
                 names = {t.name for t in info.function_tools}
                 self.assertEqual(names, read | {"propose_pysurface"} if can_stage else read)
                 self.assertIn("inspect_project", info.instructions or "")
+                self.assertIn(
+                    f"Builder origin: {str(http.base_url).rstrip('/')}", info.instructions or ""
+                )
                 part = messages[-1].parts[-1]
                 if len(messages) == 1:
                     return ModelResponse(parts=[ToolCallPart("inspect_project", {})])
@@ -205,7 +203,9 @@ class Integration(IsolatedAsyncioTestCase):
                     receipt.update(value)
                 return ModelResponse(parts=[TextPart("Checked")])
 
-            agent = build_agent("author" if author else "reviewer", FunctionModel(respond))
+            agent = build_agent(
+                "author" if author else "reviewer", FunctionModel(respond), port=http.base_url.port
+            )
             result = await agent.run("Check this edit." if not author else "Stage this edit.")
             self.assertEqual(result.output, "Checked")
             rows = (await http.get("/api/builder/drafts")).json()

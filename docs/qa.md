@@ -4,10 +4,10 @@ Use the optional browser tools to inspect a local PySurface page, exercise the v
 
 ## Setup
 
-From the source directory, install the QA extra and a matching Chromium build.
+From a Git checkout, [build the renderer](../README.md#develop-and-verify) first. Release ZIPs already contain the compiled assets. Install the QA extra and a matching Chromium build in the PySurface directory.
 
 ```sh
-uv sync --locked --extra qa
+uv sync --locked --inexact --extra qa
 uv run --no-sync playwright install chromium
 uv run --no-sync pysurface builder site.json
 ```
@@ -18,7 +18,7 @@ Set `CHROMIUM_PATH` to use an existing compatible browser. With the builder runn
 uv run --no-sync pysurface-qa --origin http://127.0.0.1:8000 --configure .
 ```
 
-This writes one project-local stdio entry named `pysurface_qa`. It preserves other entries and refuses to overwrite conflicting settings. Review the project configuration before trusting it in a new session. Omit `--configure .` to launch the stdio process directly. An explicit loopback origin is required in both modes.
+Keep `.codex/config.toml` and `.codex/pysurface-qa.lock` local to this machine. This writes one project-local stdio entry named `pysurface_qa`. It preserves other entries and refuses to overwrite conflicting settings. Review the project configuration before trusting it in a new session. Omit `--configure .` to launch the stdio process directly. An explicit loopback origin is required in both modes.
 
 ## Operations
 

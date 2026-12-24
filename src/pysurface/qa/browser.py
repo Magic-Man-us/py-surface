@@ -19,6 +19,9 @@ from playwright.async_api import CDPSession, Locator, Page, Route, async_playwri
 
 from ..base import Contract
 
+_NAME_LIMIT = 256
+_CONTROL_LIMIT = 120
+
 Role = Literal[
     "button",
     "link",
@@ -172,32 +175,38 @@ class _Tab:
             key, combo = pending.pop()
             node = nodes.pop(key)
             role = node.get("role", {}).get("value")
-            if role == "combobox" and not node.get("ignored"):
+            name = node.get("name", {}).get("value", "")
+            supported = not node.get("ignored") and role in get_args(Role)
+            # Truncating a label would turn an exact locator into a different control.
+            if supported and len(name) > _NAME_LIMIT:
+                truncated = True
+                continue
+            if supported and role == "combobox":
                 combo = len(controls)
             pending.extend(
                 (key, combo) for key in reversed(node.get("childIds", ())) if key in nodes
             )
-            if node.get("ignored") or role not in get_args(Role):
+            if not supported:
                 continue
-            name = node.get("name", {}).get("value", "")
             if role == "option" and combo is not None:
                 # Native options are chosen by label rather than clicked like visible controls.
                 labels = choices.setdefault(combo, [])
-                if len(labels) < 32 and len(name) <= 256:
+                if len(labels) < 32:
                     labels.append(name)
                 else:
                     truncated = True
                 continue
+            if len(controls) == _CONTROL_LIMIT:
+                truncated = True
+                break
             disabled = any(
                 item["name"] == "disabled" and item["value"].get("value")
                 for item in node.get("properties", ())
             )
             controls.append(
-                Control(role=role, name=name[:256], index=counts[role, name], disabled=disabled)
+                Control(role=role, name=name, index=counts[role, name], disabled=disabled)
             )
             counts[role, name] += 1
-            if len(controls) > 120:
-                break
         for index, labels in choices.items():
             controls[index] = controls[index].model_copy(update={"options": tuple(labels)})
         viewport = self.page.viewport_size
@@ -208,33 +217,38 @@ class _Tab:
                 **viewport,
                 "path": urlsplit(self.page.url).path[:512],
                 "title": (await self.page.title())[:256],
-                "controls": controls[:120],
+                "controls": controls,
                 "pointer_down": self.pointer_down,
-                "truncated": truncated or len(controls) > 120 or view["truncated"],
+                "truncated": truncated or view["truncated"],
             }
         )
 
     def target(self, role: Role, name: str, index: int | None) -> Locator:
-        if role not in get_args(Role) or len(name) > 256:
+        if role not in get_args(Role) or len(name) > _NAME_LIMIT:
             raise ValueError(
-                "Choose a supported role and an accessible name of up to 256 characters"
+                f"Choose a supported role and an accessible name of up to {_NAME_LIMIT} characters"
             )
         locator = self.page.get_by_role(role, name=name, exact=True)
         if index is None:
             return locator
-        if not 0 <= index < 120:
-            raise ValueError("Control index must be between 0 and 119")
+        if not 0 <= index < _CONTROL_LIMIT:
+            raise ValueError(f"Control index must be between 0 and {_CONTROL_LIMIT - 1}")
         return locator.nth(index)
+
+
+def local_origin(origin: str) -> str:
+    """Validate and normalize the same loopback origin during setup and launch."""
+    match = re.fullmatch(r"http://127\.0\.0\.1:([1-9][0-9]{0,4})/?", origin)
+    if not match or int(match[1]) > 65535:
+        raise ValueError("Choose a local origin of the form http://127.0.0.1:PORT")
+    return origin.rstrip("/").removesuffix(":80")
 
 
 class BrowserSession:
     """Own one temporary browser. Start once, navigate explicitly, close on shutdown."""
 
     def __init__(self, origin: str) -> None:
-        match = re.fullmatch(r"http://127\.0\.0\.1:([1-9][0-9]{0,4})/?", origin)
-        if not match or int(match[1]) > 65535:
-            raise ValueError("Choose a local origin of the form http://127.0.0.1:PORT")
-        self._origin = origin.rstrip("/").removesuffix(":80")
+        self._origin = local_origin(origin)
         self._lock = asyncio.Lock()
         self._resources = AsyncExitStack()
         self._tab: _Tab | None = None

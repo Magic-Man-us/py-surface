@@ -2,7 +2,7 @@ import { useState } from "react";
 import schema from "../generated/schema.json";
 import limits from "../generated/limits.json";
 import { parseJson, type Manifest } from "../client";
-import { useInspectorDraft, type InspectorRecovery } from "./inspector-draft";
+import type { InspectorDraft } from "./inspector-draft";
 import { chartYFields, human } from "./fields";
 
 // HTML patterns use Unicode sets, where a trailing class hyphen needs escaping.
@@ -12,7 +12,8 @@ type Kind = keyof typeof types;
 const kinds = Object.keys(types).filter((key): key is Kind =>
   Object.hasOwn(types, key),
 );
-type Props = InspectorRecovery & {
+type Props = {
+  draft: InspectorDraft;
   manifest: Manifest;
   widget: boolean;
   insideWidget: boolean;
@@ -34,10 +35,8 @@ export function Insert({
   insideWidget,
   add,
   cancel,
-  recovered,
-  capture,
+  draft,
 }: Props) {
-  const draft = useInspectorDraft({ recovered, capture });
   const kind = kinds.find((k) => k === draft.values.kind) ?? "text";
   const models = Object.keys(manifest.sources);
   const operations = Object.keys(manifest.operations);

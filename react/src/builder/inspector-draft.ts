@@ -3,18 +3,12 @@ import { useState, type ChangeEvent } from "react";
 
 /** Keep incomplete text verbatim until an author explicitly applies an edit. */
 export type InspectorValues = Schema["InspectorEdit"]["values"];
-export type InspectorRecovery = {
-  recovered?: InspectorValues;
-  capture: (values: InspectorValues) => void;
-};
 
-/** A keyed inspector mounts once per selection. Persist changes, never untouched defaults. */
-export function useInspectorDraft({ recovered, capture }: InspectorRecovery) {
+/** Use the same values for controlled fields and crash recovery. */
+export function useInspectorDraft(recovered?: InspectorValues) {
   const [values, setValues] = useState<InspectorValues>(recovered ?? {});
   function update(patch: InspectorValues) {
-    const next = { ...values, ...patch };
-    setValues(next);
-    capture(next);
+    setValues((current) => ({ ...current, ...patch }));
   }
   function text(name: string, fallback = "") {
     const value = values[name];
@@ -31,5 +25,7 @@ export function useInspectorDraft({ recovered, capture }: InspectorRecovery) {
       ) => update({ [name]: event.currentTarget.value }),
     };
   }
-  return { values, update, text, input };
+  return { values, update, text, input, clear: () => setValues({}) };
 }
+
+export type InspectorDraft = ReturnType<typeof useInspectorDraft>;
