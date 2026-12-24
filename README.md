@@ -11,7 +11,7 @@ The optional agent plugin ships with PySurface. This release pairs renderer prot
 | Local commands | `pysurface` and `pysurface-qa` |
 | Runtime API | `/api/pysurface` |
 | Optional design transport | `/mcp/` |
-| Optional agent API | `pysurface.agents.build_agent` |
+| Optional agent API | `PySurface.author()`, `PySurface.reviewer()`, `build_toolset` and `build_agent` from `pysurface.agents` |
 | Local QA server | `pysurface_qa` |
 
 ## Start the builder
@@ -66,6 +66,16 @@ From the extracted release, start a builder that can accept private draft propos
 ```sh
 uv run --locked --extra agents pysurface builder site.json --mcp-drafts
 ```
+
+Attach a role to one run of an existing Pydantic AI agent. The host keeps its model, dependencies, tools and execution loop.
+
+```python
+from pysurface.agents import PySurface
+
+result = await agent.run(prompt, capabilities=[PySurface.reviewer()])
+```
+
+Choose `PySurface.author()` to propose private drafts. Use `build_toolset("reviewer")` for MCP tools alone or `build_agent("reviewer", model)` for a standalone agent. See [role selection and access](docs/agents.md#use-pydantic-ai) before sharing a builder.
 
 [Browser QA](docs/qa.md) provides optional Playwright and Chromium DevTools checks for the builder and rendered application. The QA process runs separately from FastAPI. The HTTP design tools describe and validate the interface.
 

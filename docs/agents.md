@@ -16,7 +16,7 @@ uv sync --locked --inexact --extra agents
 uv run --locked --extra agents pysurface builder site.json --mcp-drafts
 ```
 
-The builder listens on [loopback](http://127.0.0.1:8000/builder). A missing file creates a blank project. The MCP connection defaults to `http://127.0.0.1:8000/mcp/`. For a custom builder port, pass `--port` when starting the builder. In Python, pass the same integer as `port` to `build_agent`. This overrides only the current agent’s local connection and draft links. For Codex, set the matching URL in `plugins/pysurface/mcp.json` before installing the plugin.
+The builder listens on [loopback](http://127.0.0.1:8000/builder). A missing file creates a blank project. The MCP connection defaults to `http://127.0.0.1:8000/mcp/`. For a custom builder port, pass `--port` when starting the builder. All four Python entry points accept the matching `port` keyword. The override applies only to that connection and its draft links. For Codex, set the matching URL in `plugins/pysurface/mcp.json` before installing the plugin.
 
 For server-enforced read-only access, replace `--mcp-drafts` with `--mcp`. This exposes only `describe_pysurface` and `validate_pysurface`. Omit both flags to disable MCP. A Codex-only installation requires just the `mcp` extra.
 
@@ -25,10 +25,38 @@ For server-enforced read-only access, replace `--mcp-drafts` with `--mcp`. This 
 For a host project, install the release wheel with its agent dependencies.
 
 ```sh
-uv pip install './dist/pysurface-0.11.2-py3-none-any.whl[agents]'
+uv pip install './dist/pysurface-0.12.0-py3-none-any.whl[agents]'
 ```
 
-Import `build_agent` from `pysurface.agents`. Call `build_agent(role, model, *, headers=None, port=None)` with `author` or `reviewer` and your host’s model or provider name. The returned native Pydantic AI agent supports `await agent.run(prompt)` and uses a filtered MCP toolset. Install the model provider dependencies in the host. Start a fresh agent for every identity and supply authorized headers at runtime. Avoid passing secrets in prompts.
+For an existing agent, attach one role for the current run. Pass your usual dependencies and conversation history as needed. The next run only receives the role if you supply it again.
+
+```python
+from pysurface.agents import PySurface
+
+result = await agent.run(prompt, capabilities=[PySurface.reviewer()])
+```
+
+To keep a role across runs, pass it when constructing the agent. Choose one of these configurations per agent. The host supplies the model and its provider dependencies.
+
+```python
+from pydantic_ai import Agent
+from pysurface.agents import PySurface, build_agent, build_toolset
+
+# Add role instructions, the skill and filtered MCP tools to your own agent.
+author = Agent(model, capabilities=[PySurface.author()])
+
+# Keep your own instructions and add only the selected MCP tools.
+reviewer = Agent(model, instructions=policy, toolsets=[build_toolset("reviewer")])
+
+# Create a named agent with the full role and no host configuration.
+standalone = build_agent("reviewer", model)
+```
+
+Each configuration uses Pydantic AI’s own `await agent.run(prompt)`. Both factories take `"author"` or `"reviewer"`. All paths use the same MCP connection settings and intersect the role’s allowed tools with the tools the server advertises. No separate MCP client or second agent loop is needed.
+
+Use one PySurface role at a time. Registering both roles or adding a toolset alongside its capability creates overlapping tool names. A role only filters tools supplied by PySurface. The host keeps its other tools and permissions. Use `--mcp` to enforce read-only access on the MCP server.
+
+For a protected builder, create a fresh capability, toolset or standalone agent for each identity. Pass authorized request headers at runtime, for instance `PySurface.reviewer(headers=headers, port=8765)`. Keep credentials out of prompts.
 
 When upgrading from a separate agent installation, create one clean environment with the unified wheel. Update Python imports and reinstall the local Codex marketplace from this checkout. FastMCP 4 handles the server and client in the same environment.
 

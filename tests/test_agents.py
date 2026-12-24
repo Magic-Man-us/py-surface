@@ -13,9 +13,11 @@ from unittest import IsolatedAsyncioTestCase, SkipTest, TestCase
 from unittest.mock import patch
 
 import uvicorn
+from fastapi import Request
 
 try:
     import httpx2
+    from pydantic_ai import Agent
     from pydantic_ai.models.function import AgentInfo, FunctionModel
 except ModuleNotFoundError as exc:
     if exc.name not in {"httpx2", "pydantic_ai"}:
@@ -30,8 +32,8 @@ from pydantic_ai.messages import (
     ToolReturnPart,
 )
 
-from pysurface import builder_app
-from pysurface.agents import build_agent, endpoint
+from pysurface import Identity, Permission, Service, builder_app
+from pysurface.agents import PySurface, build_agent, build_toolset, endpoint
 
 
 class PluginContract(TestCase):
@@ -104,7 +106,7 @@ class PluginContract(TestCase):
 class Integration(IsolatedAsyncioTestCase):
     @asynccontextmanager
     async def builder(
-        self, *, drafts: bool = False
+        self, *, drafts: bool = False, service: Service | None = None
     ) -> AsyncIterator[tuple[httpx2.AsyncClient, Path]]:
         """Serve the real MCP routes on one bound socket, independent of compiled assets."""
         with tempfile.TemporaryDirectory() as tmp, socket.socket() as sock:
@@ -117,7 +119,9 @@ class Integration(IsolatedAsyncioTestCase):
                 directory.mkdir()
                 (directory / "index.html").touch()
             file = Path(tmp) / "review.json"
-            app = builder_app(file, directory=directory, mcp=True, mcp_drafts=drafts)
+            app = builder_app(
+                file, service=service, directory=directory, mcp=True, mcp_drafts=drafts
+            )
             server = uvicorn.Server(
                 uvicorn.Config(app, log_config=None, access_log=False, ws="none")
             )
@@ -133,6 +137,92 @@ class Integration(IsolatedAsyncioTestCase):
             finally:
                 server.should_exit = True
                 await asyncio.wait_for(running, timeout=5)
+
+    async def test_existing_host(self) -> None:
+        """A run can borrow one role without changing host tools or future runs."""
+        subjects: set[str] = set()
+
+        async def resolve(request: Request) -> Identity | None:
+            subject = "builder"
+            if request.url.path.startswith("/mcp"):
+                subject = request.headers.get("X-Test-Subject", "")
+                if not subject:
+                    return None
+                subjects.add(subject)
+            return Identity(
+                subject=subject, tenant="test", workspace="local", permissions=frozenset(Permission)
+            )
+
+        service = Service(identity=resolve)
+        async with self.builder(drafts=True, service=service) as (http, file):
+            port = http.base_url.port
+            saved = (await http.get("/api/builder")).json()
+            original = file.read_bytes()
+            read = {"inspect_project", "describe_pysurface", "validate_pysurface"}
+            write = read | {"propose_pysurface"}
+            instructions = "Existing host instructions"
+            seen: list[tuple[set[str], str]] = []
+
+            async def respond(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+                names = {t.name for t in info.function_tools}
+                if len(messages) == 1:
+                    seen.append((names, info.instructions or ""))
+                    if "inspect_project" in names:
+                        return ModelResponse(parts=[ToolCallPart("inspect_project", {})])
+                else:
+                    part = messages[-1].parts[-1]
+                    assert isinstance(part, ToolReturnPart)
+                    value: object = part.content
+                    assert isinstance(value, dict)
+                    self.assertEqual(value["revision"], saved["revision"])
+                return ModelResponse(parts=[TextPart("Checked")])
+
+            host = Agent(FunctionModel(respond), deps_type=str, instructions=instructions)
+
+            @host.tool_plain
+            def host_info() -> str:
+                return "Host tool"
+
+            def check(subject: str, tools: set[str], skill: str = "") -> None:
+                self.assertEqual(subjects, {subject} if subject else set())
+                subjects.clear()
+                names, prompt = seen.pop()
+                self.assertEqual(names, tools | {"host_info"})
+                self.assertEqual(prompt.count(instructions), 1)
+                for title in ("Author", "Review"):
+                    self.assertEqual(prompt.count(f"# {title} an interface"), int(skill == title))
+                self.assertEqual(prompt.count("Builder origin:"), int(bool(skill)))
+                if not skill:
+                    self.assertEqual(prompt, instructions)
+
+            await host.run(
+                "Inspect",
+                deps="a",
+                capabilities=[PySurface.author(port=port, headers={"X-Test-Subject": "a"})],
+            )
+            check("a", write, "Author")
+            await host.run(
+                "Inspect",
+                deps="b",
+                capabilities=[PySurface.reviewer(port=port, headers={"X-Test-Subject": "b"})],
+            )
+            check("b", read, "Review")
+            await host.run(
+                "Inspect",
+                deps="c",
+                toolsets=[build_toolset("author", port=port, headers={"X-Test-Subject": "c"})],
+            )
+            check("c", write)
+            await host.run(
+                "Inspect",
+                deps="d",
+                toolsets=[build_toolset("reviewer", port=port, headers={"X-Test-Subject": "d"})],
+            )
+            check("d", read)
+            await host.run("Continue", deps="e")
+            check("", set())
+            self.assertEqual(original, file.read_bytes())
+            self.assertEqual((await http.get("/api/builder/drafts")).json(), [])
 
     async def test_review_only(self) -> None:
         """The reviewer must work with the production two-tool surface."""

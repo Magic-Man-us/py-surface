@@ -1,6 +1,7 @@
 """Author and review local PySurface interfaces with the optional agents extra."""
 
 import tomllib
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
@@ -16,10 +17,14 @@ from pydantic import (
     validate_call,
 )
 from pydantic_ai import Agent
+from pydantic_ai.capabilities import Capability
 from pydantic_ai.mcp import MCPToolset
 from pydantic_ai.models import Model
+from pydantic_ai.toolsets import AbstractToolset
 
 from ..base import PORT
+
+__all__ = ["PySurface", "Role", "build_agent", "build_toolset", "endpoint"]
 
 # Editable installs resolve the same Codex resources from the repository root.
 _PACKAGE = Path(__file__).resolve().parent
@@ -92,6 +97,72 @@ def _local_client(
     )
 
 
+@dataclass(frozen=True, slots=True)
+class _Binding:
+    """One role and its filtered client. Only full capabilities load the skill."""
+
+    role: Role
+    profile: _Profile
+    url: str
+    toolset: AbstractToolset[object]
+
+    def capability(self) -> Capability[object]:
+        skill = "author-pysurface" if self.role == "author" else "review-pysurface"
+        instructions = (_PLUGIN / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+        return Capability(
+            id=self.profile.name,
+            instructions=[
+                self.profile.developer_instructions,
+                instructions.split("---\n", 2)[-1],
+                f"Builder origin: {self.url.removesuffix('/mcp/')}",
+            ],
+            toolsets=[self.toolset],
+        )
+
+
+@validate_call(config=ConfigDict(strict=True))
+def _bind(role: Role, headers: dict[str, str] | None, port: int | None) -> _Binding:
+    """Read the Codex policy once per binding and intersect it with live MCP discovery."""
+    profile = _ROOT / ".codex" / "agents" / f"pysurface-{role}.toml"
+    settings = _Profile.model_validate(tomllib.loads(profile.read_text(encoding="utf-8")))
+    if settings.name != f"pysurface_{role}":
+        raise ValueError("The PySurface profile does not match the requested role")
+    url = endpoint(port=port)
+    transport = StreamableHttpTransport(url, headers=headers, httpx_client_factory=_local_client)
+    tools: MCPToolset[object] = MCPToolset(transport, id=settings.name, prefer_tasks=False)
+    return _Binding(
+        role, settings, url, tools.filtered(lambda _, tool: tool.name in settings.tools)
+    )
+
+
+class PySurface:
+    """Attach one native capability to an existing Pydantic AI agent or a single run."""
+
+    @staticmethod
+    def author(
+        *, headers: dict[str, str] | None = None, port: int | None = None
+    ) -> Capability[object]:
+        """Inspect, validate and propose a private draft when the builder allows it."""
+        return _bind("author", headers, port).capability()
+
+    @staticmethod
+    def reviewer(
+        *, headers: dict[str, str] | None = None, port: int | None = None
+    ) -> Capability[object]:
+        """Review the saved project with the reviewer skill and read-only design tools."""
+        return _bind("reviewer", headers, port).capability()
+
+
+def build_toolset(
+    role: Role,
+    *,
+    headers: dict[str, str] | None = None,
+    port: int | None = None,
+) -> AbstractToolset[object]:
+    """Supply only the role's filtered MCP tools. The host supplies all instructions."""
+    return _bind(role, headers, port).toolset
+
+
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True, strict=True))
 def build_agent(
     role: Role,
@@ -100,27 +171,10 @@ def build_agent(
     headers: dict[str, str] | None = None,
     port: int | None = None,
 ) -> Agent[None, str]:
-    """Bind one role to the local builder using the manifest or an explicit port.
+    """Create a standalone native agent with the same capability as an embedded host.
 
-    Create a fresh agent per authenticated user. A port override applies only to
-    this agent, including the origin it uses when handing off draft links.
+    Create a fresh binding per authenticated user. A port override applies only to
+    this connection, including the origin it uses when handing off draft links.
     """
-    profile = _ROOT / ".codex" / "agents" / f"pysurface-{role}.toml"
-    settings = _Profile.model_validate(tomllib.loads(profile.read_text(encoding="utf-8")))
-    if settings.name != f"pysurface_{role}":
-        raise ValueError("The PySurface profile does not match the requested role")
-    skill = "author-pysurface" if role == "author" else "review-pysurface"
-    instructions = (_PLUGIN / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
-    url = endpoint(port=port)
-    transport = StreamableHttpTransport(url, headers=headers, httpx_client_factory=_local_client)
-    tools: MCPToolset[None] = MCPToolset(transport, prefer_tasks=False)
-    return Agent(
-        model,
-        name=settings.name,
-        instructions=[
-            settings.developer_instructions,
-            instructions.split("---\n", 2)[-1],
-            f"Builder origin: {url.removesuffix('/mcp/')}",
-        ],
-        toolsets=[tools.filtered(lambda _, tool: tool.name in settings.tools)],
-    )
+    binding = _bind(role, headers, port)
+    return Agent(model, name=binding.profile.name, capabilities=[binding.capability()])
