@@ -93,6 +93,7 @@ def release() -> Path:
     resources = {n for n in sources if n.startswith((".agents/", ".codex/", "plugins/"))}
     members = {name.removeprefix("src/"): name for name in package}
     members.update({f"pysurface/agents/{name}": name for name in resources})
+    members[f"{stem}.dist-info/licenses/THIRD_PARTY_NOTICES.txt"] = "THIRD_PARTY_NOTICES.txt"
     metadata = {
         f"{stem}.dist-info/{entry}" for entry in ("METADATA", "WHEEL", "entry_points.txt", "RECORD")
     }

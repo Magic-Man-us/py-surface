@@ -14,6 +14,7 @@ dependencies = [
     "uvicorn>=0.34,<1",
 ]
 readme = "README.md"
+license-files = ["THIRD_PARTY_NOTICES.txt"]
 
 [project.scripts]
 pysurface-qa = "pysurface.qa.cli:main"

@@ -1,6 +1,7 @@
 .agents/plugins/marketplace.json
 .codex/agents/pysurface-author.toml
 .codex/agents/pysurface-reviewer.toml
+.github/workflows/publish.yml
 .gitignore
 AGENTS.md
 README.md
@@ -17,6 +18,7 @@ pyproject.toml
 react/.prettierignore
 react/README.md
 react/index.html
+react/notices.mjs
 react/package-lock.json
 react/package.json
 react/src/appearance.tsx

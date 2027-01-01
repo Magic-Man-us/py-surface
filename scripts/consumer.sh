@@ -26,6 +26,12 @@ assert find_spec("projection_kit") is None
 assert files("pysurface").joinpath("static/index.html").is_file()
 PY
 export PYSURFACE_CLI="$consumer/.venv/bin/pysurface"
+test "$("$PYSURFACE_CLI" --version)" = "pysurface $version"
+if "$PYSURFACE_CLI" builder missing.json --mcp 2>missing.log; then
+  exit 1
+fi
+grep -Fq 'pysurface[mcp]' missing.log
+test ! -e missing.json
 (
   cd "$root"
   for suite in browser runtime_browser recovery_browser identity_browser; do

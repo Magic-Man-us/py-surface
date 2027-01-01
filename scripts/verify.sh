@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 uv sync --locked --all-extras
 npm --prefix react ci --no-audit --no-fund
+node react/notices.mjs
 contracts="$(mktemp -d)"
 trap 'rm -rf "$contracts"' EXIT
 cp -R react/src/generated "$contracts/"

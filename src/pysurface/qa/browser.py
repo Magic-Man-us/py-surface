@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from typing import Literal, get_args
 from urllib.parse import urlsplit
 
-from playwright.async_api import CDPSession, Locator, Page, Route, async_playwright
+from playwright.async_api import CDPSession, Error, Locator, Page, Response, Route, async_playwright
 
 from ..base import PORT, Contract
 
@@ -366,7 +366,32 @@ class BrowserSession:
             raise ValueError("Use a local path starting with a single slash")
         async with self._use(navigating=True) as tab:
             self._reset_network()
-            response = await tab.page.goto(self._origin + path)
+            # Chromium can abort an empty HTTP error document before goto returns.
+            status: int | None = None
+
+            def capture(response: Response) -> None:
+                nonlocal status
+                if (
+                    response.request.is_navigation_request()
+                    and response.frame == tab.page.main_frame
+                ):
+                    status = response.status
+
+            tab.page.on("response", capture)
+            try:
+                response = await tab.page.goto(self._origin + path)
+            except Error as exc:
+                if (
+                    status is not None
+                    and status >= 400
+                    and "ERR_HTTP_RESPONSE_CODE_FAILURE" in str(exc)
+                ):
+                    # Let the internal error document finish before the next navigation.
+                    await tab.page.wait_for_url("chrome-error://chromewebdata/")
+                    raise ValueError(f"The application returned HTTP {status}") from exc
+                raise
+            finally:
+                tab.page.remove_listener("response", capture)
             if not tab.page.url.startswith(self._origin + "/"):
                 raise ValueError("Navigation left the configured application")
             if response and not response.ok:
