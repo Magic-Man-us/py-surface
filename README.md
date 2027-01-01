@@ -6,7 +6,8 @@ The optional agent plugin ships with PySurface. This release pairs renderer prot
 
 | Surface | Public name |
 | --- | --- |
-| Python distribution and import | `pysurface` |
+| Python distribution | `pysurface` |
+| Python import | `pysurface` |
 | React package and hook | `@pysurface/react` and `usePySurface` |
 | Local commands | `pysurface` and `pysurface-qa` |
 | Runtime API | `/api/pysurface` |
@@ -28,7 +29,14 @@ The wheel includes the browser interface. Installed commands work outside the ch
 
 ## Start the builder
 
-Use Python 3.12 or newer and uv. From a Git checkout, [build the renderer](#develop-and-verify) first. From a release ZIP, the renderer is ready. Run this command in the project root.
+Use Python 3.12 or newer. Once the package is available on PyPI, run these commands in a virtual environment.
+
+```sh
+python -m pip install pysurface
+pysurface builder site.json
+```
+
+From a Git checkout, [build the renderer](#develop-and-verify) first. From a release ZIP, the renderer is ready. The examples below use uv from the project root.
 
 ```sh
 uv run --locked pysurface builder site.json

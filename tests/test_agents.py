@@ -85,7 +85,8 @@ class PluginContract(TestCase):
         manifest = json.loads((plugin / "plugin.json").read_bytes())
         self.assertEqual(entry["name"], manifest["name"])
         self.assertEqual(plugin.name, "pysurface")
-        self.assertEqual(project["name"], manifest["name"])
+        self.assertEqual(project["name"], "pysurface")
+        self.assertEqual(plugin.name, manifest["name"])
         self.assertEqual(manifest["version"], project["version"])
         self.assertEqual(
             manifest["extensions"]["com.openai"]["interface"]["displayName"], "PySurface"
