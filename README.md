@@ -21,7 +21,6 @@ Use Python 3.12 or newer. To install the published package in a virtual environm
 
 ```sh
 python -m pip install py-surface
-pysurface --version
 pysurface builder site.json
 ```
 
