@@ -6,7 +6,8 @@ The optional agent plugin ships with PySurface. This release pairs renderer prot
 
 | Surface | Public name |
 | --- | --- |
-| Python distribution and import | `pysurface` |
+| Python distribution | `py-surface` |
+| Python import | `pysurface` |
 | React package and hook | `@pysurface/react` and `usePySurface` |
 | Local commands | `pysurface` and `pysurface-qa` |
 | Runtime API | `/api/pysurface` |
@@ -16,7 +17,14 @@ The optional agent plugin ships with PySurface. This release pairs renderer prot
 
 ## Start the builder
 
-Use Python 3.12 or newer and uv. From a Git checkout, [build the renderer](#develop-and-verify) first. From a release ZIP, the renderer is ready. Run this command in the project root.
+Use Python 3.12 or newer. To install the published package in a virtual environment and open the builder, run
+
+```sh
+python -m pip install py-surface
+pysurface builder site.json
+```
+
+The `pysurface` import and commands use the unhyphenated name. From a Git checkout, [build the renderer](#develop-and-verify) first. From a release ZIP, the renderer is ready. The examples below use uv from the project root.
 
 ```sh
 uv run --locked pysurface builder site.json
@@ -59,7 +67,7 @@ The default loopback process is single-user. For a protected deployment configur
 
 ## Local agent tools
 
-The [agent guide](docs/agents.md) covers both Pydantic AI and Codex. Install `pysurface[agents]` to run the builder and the author and reviewer in one Python environment. The base runtime has no AI dependency. The plugin and renderer share the framework version.
+The [agent guide](docs/agents.md) covers both Pydantic AI and Codex. Install `py-surface[agents]` to run the builder and the author and reviewer in one Python environment. The base runtime has no AI dependency. The plugin and renderer share the framework version.
 
 From the extracted release, start a builder that can accept private draft proposals.
 

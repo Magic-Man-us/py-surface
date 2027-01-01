@@ -8,13 +8,13 @@ version="$(cd "$root" && uv version --short --offline)"
 test "$(cd "$root/react" && node -p "require('./package.json').version")" = "$version"
 cd "$consumer"
 uv venv --python 3.12
-uv pip install "$root/dist/pysurface-$version-py3-none-any.whl"
+uv pip install "$root/dist/py_surface-$version-py3-none-any.whl"
 .venv/bin/python - <<'PY'
 from importlib.metadata import distribution
 from importlib.util import find_spec
 from importlib.resources import files
-package = distribution("pysurface")
-assert package.metadata["Name"] == "pysurface"
+package = distribution("py-surface")
+assert package.metadata["Name"] == "py-surface"
 assert {entry.name: entry.value for entry in package.entry_points if entry.group == "console_scripts"} == {
     "pysurface": "pysurface.cli:main",
     "pysurface-qa": "pysurface.qa.cli:main",
@@ -36,7 +36,7 @@ export PYSURFACE_CLI="$consumer/.venv/bin/pysurface"
 # the built wheel, never the editable checkout or another agent environment.
 install_extra() {
   (cd "$root" && UV_PROJECT_ENVIRONMENT="$consumer/.venv" uv sync --locked --no-install-project --extra "$1" --no-dev)
-  uv pip install --no-deps "$root/dist/pysurface-$version-py3-none-any.whl"
+  uv pip install --no-deps "$root/dist/py_surface-$version-py3-none-any.whl"
   uv pip check
 }
 install_extra agents

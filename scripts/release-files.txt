@@ -1,6 +1,7 @@
 .agents/plugins/marketplace.json
 .codex/agents/pysurface-author.toml
 .codex/agents/pysurface-reviewer.toml
+.github/workflows/publish.yml
 .gitignore
 AGENTS.md
 README.md

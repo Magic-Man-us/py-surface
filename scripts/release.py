@@ -75,7 +75,7 @@ def release() -> Path:
     schema = ROOT / "dist/definition.schema.json"
     check_schema(schema)
     version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
-    stem = f"pysurface-{version}"
+    stem = f"py_surface-{version}"
     wheel = ROOT / "dist" / f"{stem}-py3-none-any.whl"
     sdist = ROOT / "dist" / f"{stem}.tar.gz"
     react = ROOT / "react" / f"pysurface-react-{version}.tgz"

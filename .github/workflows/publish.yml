@@ -1,0 +1,119 @@
+name: Publish to PyPI
+
+on:
+  # A change to the release process gets a hosted rehearsal without PyPI access.
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish.yml
+      - pyproject.toml
+      - hatch_build.py
+      - scripts/verify.sh
+      - scripts/consumer.sh
+      - scripts/release.py
+      - scripts/release-files.txt
+  workflow_dispatch: {}
+  release:
+    types: [published]
+
+permissions: {}
+
+concurrency:
+  group: pypi-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and verify distributions
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.9'
+          enable-cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Check release tag and source
+        if: github.event_name == 'release'
+        run: |
+          version=$(uv version --short --offline)
+          if [[ "$GITHUB_REF" != "refs/tags/v$version" ]]; then
+            echo "::error::Expected the release tag v$version"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::The tagged commit must be on main"
+            exit 1
+          fi
+
+      - name: Install test dependencies and Chromium
+        run: |
+          uv sync --locked --all-extras
+          uv run --no-sync playwright install --with-deps chromium
+
+      - name: Verify Python, React, generated contracts and installed consumers
+        run: bash scripts/verify.sh
+
+      - name: Check metadata and install the source distribution
+        run: |
+          version=$(uv version --short --offline)
+          stem="$PWD/dist/py_surface-$version"
+          uvx --from twine==7.0.0 twine check --strict "$stem-py3-none-any.whl" "$stem.tar.gz"
+          scratch=$(mktemp -d)
+          cd "$scratch"
+          uv venv --python 3.12
+          uv pip install "$stem.tar.gz"
+          uv pip check
+          .venv/bin/pysurface --help
+          .venv/bin/python -I - "$version" <<'PYTHON'
+          import sys
+          from importlib.metadata import version
+          from importlib.resources import files
+          from pysurface import Definition
+          assert version("py-surface") == sys.argv[1]
+          assert files("pysurface").joinpath("static/index.html").is_file()
+          assert Definition.model_json_schema()
+          PYTHON
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: distributions
+          path: |
+            dist/py_surface-*.whl
+            dist/py_surface-*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish verified distributions
+    needs: build
+    if: github.event_name == 'release' && github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/py-surface/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          # Keep private repository details out of the public Sigstore log.
+          attestations: false
