@@ -4,6 +4,7 @@
 .github/workflows/publish.yml
 .gitignore
 AGENTS.md
+LICENSE
 README.md
 THIRD_PARTY_NOTICES.txt
 docs/agents.md
@@ -16,6 +17,7 @@ plugins/pysurface/skills/author-pysurface/SKILL.md
 plugins/pysurface/skills/review-pysurface/SKILL.md
 pyproject.toml
 react/.prettierignore
+react/LICENSE
 react/README.md
 react/index.html
 react/notices.mjs

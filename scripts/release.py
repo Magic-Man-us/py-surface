@@ -93,6 +93,7 @@ def release() -> Path:
     resources = {n for n in sources if n.startswith((".agents/", ".codex/", "plugins/"))}
     members = {name.removeprefix("src/"): name for name in package}
     members.update({f"pysurface/agents/{name}": name for name in resources})
+    members[f"{stem}.dist-info/licenses/LICENSE"] = "LICENSE"
     members[f"{stem}.dist-info/licenses/THIRD_PARTY_NOTICES.txt"] = "THIRD_PARTY_NOTICES.txt"
     metadata = {
         f"{stem}.dist-info/{entry}" for entry in ("METADATA", "WHEEL", "entry_points.txt", "RECORD")
@@ -110,6 +111,7 @@ def release() -> Path:
             | resources
             | {
                 ".gitignore",
+                "LICENSE",
                 "README.md",
                 "hatch_build.py",
                 "THIRD_PARTY_NOTICES.txt",
@@ -126,6 +128,7 @@ def release() -> Path:
     }
     for name in ("package.json", "README.md", "style.css.d.ts"):
         entries[f"package/{name}"] = ROOT / "react" / name
+    entries["package/LICENSE"] = ROOT / "LICENSE"
     check_tar(react, entries)
     files = (
         sources | assets | {p.relative_to(ROOT).as_posix() for p in (wheel, sdist, react, schema)}

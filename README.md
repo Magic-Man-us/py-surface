@@ -104,3 +104,9 @@ bash scripts/verify.sh
 Set `CHROMIUM_PATH` to use an existing Chromium executable. The installed React package tests use React 19 by default. Set `REACT_MAJOR=18` to check React 18.
 
 Verification checks generated contracts, lint, types, coverage, package contents, and browser behavior. It writes the project ZIP and `definition.schema.json` to `dist/`. Update `scripts/release-files.txt` when adding, removing, or renaming tracked files.
+
+## License
+
+PySurface is available under the [MIT License](LICENSE). You can use it in commercial or open-source applications. Include the copyright and permission notices when distributing copies or substantial portions of PySurface.
+
+Bundled dependencies retain their own licenses. See the [third-party notices](THIRD_PARTY_NOTICES.txt).
