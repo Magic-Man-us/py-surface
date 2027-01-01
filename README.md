@@ -6,7 +6,7 @@ The optional agent plugin ships with PySurface. This release pairs renderer prot
 
 | Surface | Public name |
 | --- | --- |
-| Python distribution | `pysurface` |
+| Python distribution | `py-surface` |
 | Python import | `pysurface` |
 | React package and hook | `@pysurface/react` and `usePySurface` |
 | Local commands | `pysurface` and `pysurface-qa` |
@@ -15,28 +15,17 @@ The optional agent plugin ships with PySurface. This release pairs renderer prot
 | Optional agent API | `PySurface.author()`, `PySurface.reviewer()`, `build_toolset` and `build_agent` from `pysurface.agents` |
 | Local QA server | `pysurface_qa` |
 
-## Install the Python wheel
+## Start the builder
 
-Use Python 3.12 or newer in a virtual environment. From an extracted release, run the following commands with the wheel version included in your ZIP.
+Use Python 3.12 or newer. To install the published package in a virtual environment and open the builder, run
 
 ```sh
-python -m pip install ./dist/pysurface-0.12.0-py3-none-any.whl
+python -m pip install py-surface
 pysurface --version
 pysurface builder site.json
 ```
 
-The wheel includes the browser interface. Installed commands work outside the checkout without Node or uv. For a Git checkout, follow the development instructions below.
-
-## Start the builder
-
-Use Python 3.12 or newer. Once the package is available on PyPI, run these commands in a virtual environment.
-
-```sh
-python -m pip install pysurface
-pysurface builder site.json
-```
-
-From a Git checkout, [build the renderer](#develop-and-verify) first. From a release ZIP, the renderer is ready. The examples below use uv from the project root.
+The `pysurface` import and commands use the unhyphenated name. From a Git checkout, [build the renderer](#develop-and-verify) first. From a release ZIP, the renderer is ready. The examples below use uv from the project root.
 
 ```sh
 uv run --locked pysurface builder site.json
@@ -79,7 +68,7 @@ The default loopback process is single-user. For a protected deployment configur
 
 ## Local agent tools
 
-The [agent guide](docs/agents.md) covers both Pydantic AI and Codex. Install `pysurface[agents]` to run the builder and the author and reviewer in one Python environment. The base runtime has no AI dependency. The plugin and renderer share the framework version.
+The [agent guide](docs/agents.md) covers both Pydantic AI and Codex. Install `py-surface[agents]` to run the builder and the author and reviewer in one Python environment. The base runtime has no AI dependency. The plugin and renderer share the framework version.
 
 From the extracted release, start a builder that can accept private draft proposals.
 
@@ -122,11 +111,3 @@ bash scripts/verify.sh
 Set `CHROMIUM_PATH` to use an existing Chromium executable. The installed consumer checks use React 19 by default. Set `REACT_MAJOR=18` to test the other supported major version. The local checks regenerate contracts, verify Git drift, run lint and strict typing, enforce Python coverage, run Node tests and build both packages. The browser checks exercise the installed CLI from an isolated working directory. The release directory contains the deployment schema in `dist/definition.schema.json`.
 
 After all checks pass, the script writes a single PySurface ZIP to `dist/`. The source list in `scripts/release-files.txt` is reviewed alongside changes that add, remove or rename files. The release check compares installed package contents with the source and built assets. It excludes sibling projects, local state and repository history.
-
-## Publish to PyPI
-
-The distribution is `pysurface`. PyPI treats `py-surface` as a separate name. For the first release, add a pending GitHub publisher at [PyPI publishing settings](https://pypi.org/manage/account/publishing/) with project `pysurface`, owner `Magic-Man-us`, repository `py-surface`, workflow `publish.yml` and environment `pypi`. A pending publisher does not reserve the name.
-
-Before publishing, configure the GitHub `pypi` environment for `main` and enable reviewer approval where available. Review the wheel and source archive for public distribution, including licensing and the bundled agent files. PyPI makes these files public even when the repository is private.
-
-Pull requests run verification only. In GitHub Actions, run **Verify and publish PySurface** on `main` with the version field empty to rehearse and download the artifacts. To publish, run it again with the exact version from `pyproject.toml`. The workflow checks version agreement with React, tests the installed packages and sends only the verified wheel and source distribution to PyPI using Trusted Publishing. It does not publish to npm.

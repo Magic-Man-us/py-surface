@@ -1,4 +1,4 @@
-name: Verify and publish PySurface
+name: Publish to PyPI
 
 on:
   pull_request:
@@ -13,12 +13,9 @@ on:
       - scripts/consumer.sh
       - scripts/release.py
       - scripts/release-files.txt
-  workflow_dispatch:
-    inputs:
-      publish_version:
-        description: Leave blank to verify only, or enter the exact version to publish from main
-        required: false
-        type: string
+  workflow_dispatch: {}
+  release:
+    types: [published]
 
 permissions: {}
 
@@ -50,13 +47,19 @@ jobs:
           node-version: '24'
           package-manager-cache: false
 
-      - name: Check publication request
-        if: inputs.publish_version != ''
-        env:
-          REQUESTED: ${{ inputs.publish_version }}
+      - name: Check release tag and source
+        if: github.event_name == 'release'
         run: |
-          test "$GITHUB_REF" = refs/heads/main
-          test "$REQUESTED" = "$(uv version --short --offline)"
+          version=$(uv version --short --offline)
+          if [[ "$GITHUB_REF" != "refs/tags/v$version" ]]; then
+            echo "::error::Expected the release tag v$version"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::The tagged commit must be on main"
+            exit 1
+          fi
+
       - name: Install test dependencies and Chromium
         run: |
           uv sync --locked --all-extras
@@ -68,7 +71,7 @@ jobs:
       - name: Check metadata and install the source distribution
         run: |
           version=$(uv version --short --offline)
-          stem="$PWD/dist/pysurface-$version"
+          stem="$PWD/dist/py_surface-$version"
           uvx --from twine==7.0.0 twine check --strict "$stem-py3-none-any.whl" "$stem.tar.gz"
           scratch=$(mktemp -d)
           cd "$scratch"
@@ -81,7 +84,7 @@ jobs:
           from importlib.metadata import version
           from importlib.resources import files
           from pysurface import Definition
-          assert version("pysurface") == sys.argv[1]
+          assert version("py-surface") == sys.argv[1]
           assert files("pysurface").joinpath("static/index.html").is_file()
           assert Definition.model_json_schema()
           PYTHON
@@ -90,20 +93,20 @@ jobs:
         with:
           name: distributions
           path: |
-            dist/pysurface-*.whl
-            dist/pysurface-*.tar.gz
+            dist/py_surface-*.whl
+            dist/py_surface-*.tar.gz
           if-no-files-found: error
           retention-days: 7
 
   publish:
     name: Publish verified distributions
     needs: build
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_version != ''
+    if: github.event_name == 'release' && github.event.release.prerelease == false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
       name: pypi
-      url: https://pypi.org/project/pysurface/
+      url: https://pypi.org/project/py-surface/
     permissions:
       id-token: write
     steps:

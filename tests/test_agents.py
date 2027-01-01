@@ -22,7 +22,7 @@ try:
 except ModuleNotFoundError as exc:
     if exc.name not in {"httpx2", "pydantic_ai"}:
         raise
-    raise SkipTest("Install pysurface[agents] to run agent integration tests") from exc
+    raise SkipTest("Install py-surface[agents] to run agent integration tests") from exc
 
 from pydantic_ai.messages import (
     ModelMessage,
@@ -85,7 +85,7 @@ class PluginContract(TestCase):
         manifest = json.loads((plugin / "plugin.json").read_bytes())
         self.assertEqual(entry["name"], manifest["name"])
         self.assertEqual(plugin.name, "pysurface")
-        self.assertEqual(project["name"], "pysurface")
+        self.assertEqual(project["name"], "py-surface")
         self.assertEqual(plugin.name, manifest["name"])
         self.assertEqual(manifest["version"], project["version"])
         self.assertEqual(

@@ -110,7 +110,7 @@ def builder_app(
         try:
             from . import mcp as _design  # noqa: F401
         except ModuleNotFoundError as exc:
-            raise ImportError(f"Missing {exc.name}. Install 'pysurface[mcp]'.") from exc
+            raise ImportError(f"Missing {exc.name}. Install 'py-surface[mcp]'.") from exc
     project = Project(path.resolve(), service)
     initial = project.initialize()
     app = _host(
