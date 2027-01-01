@@ -200,3 +200,9 @@ def test_invalid_port_cannot_create_a_project(tmp_path: Path, port: str) -> None
         main()
     assert error.value.code == 2
     assert not path.exists()
+
+
+def test_check_rejects_unused_mcp_flag(capsys: pytest.CaptureFixture[str]) -> None:
+    with patch("sys.argv", ["pysurface", "check", "site.json", "--mcp"]), pytest.raises(SystemExit):
+        main()
+    assert "--mcp requires builder or serve mode" in capsys.readouterr().err

@@ -2,6 +2,7 @@
 
 import argparse
 from importlib import import_module
+from importlib.metadata import version
 from pathlib import Path
 
 import uvicorn
@@ -28,6 +29,7 @@ def load_service(reference: str | None) -> Service:
 def main() -> None:
     """Run one loopback process. Only builder mode is permitted to create or update a file."""
     parser = argparse.ArgumentParser(prog="pysurface", description=__doc__)
+    parser.add_argument("--version", action="version", version=f"%(prog)s {version('py-surface')}")
     parser.add_argument("mode", choices=("builder", "check", "serve"))
     parser.add_argument("file", type=Path)
     parser.add_argument("--port", type=lambda value: PORT.validate_python(int(value)), default=8000)
@@ -46,6 +48,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.mcp_drafts and args.mode != "builder":
         parser.error("--mcp-drafts requires builder mode")
+    if args.mcp and args.mode == "check":
+        parser.error("--mcp requires builder or serve mode")
     try:
         path: Path = args.file.resolve()
         if path.suffix.lower() != ".json":

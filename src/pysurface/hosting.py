@@ -105,6 +105,12 @@ def builder_app(
     """Open one local project. Use only on loopback. The editor can replace this file."""
     bundle = _bundle(directory)
     service = service or Service()
+    if mcp or mcp_drafts:
+        # Check the optional imports before creating a new project on disk.
+        try:
+            from . import mcp as _design  # noqa: F401
+        except ModuleNotFoundError as exc:
+            raise ImportError(f"Missing {exc.name}. Install 'py-surface[mcp]'.") from exc
     project = Project(path.resolve(), service)
     initial = project.initialize()
     app = _host(
