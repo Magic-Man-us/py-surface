@@ -25,7 +25,7 @@ For server-enforced read-only access, replace `--mcp-drafts` with `--mcp`. This 
 For a host project, install the release wheel with its agent dependencies.
 
 ```sh
-uv pip install './dist/py_surface-0.12.0-py3-none-any.whl[agents]'
+uv pip install './dist/py_surface-0.12.1-py3-none-any.whl[agents]'
 ```
 
 For an existing agent, attach one role for the current run. Pass your usual dependencies and conversation history as needed. The next run only receives the role if you supply it again.
