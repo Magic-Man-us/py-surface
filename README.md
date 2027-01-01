@@ -1,95 +1,87 @@
 # PySurface
 
-PySurface is a local visual builder and a FastAPI runtime for versioned interface definitions. The builder edits a JSON file. The runtime reads that same file. React renders the checked definition using types generated from Python.
+[![PyPI version](https://img.shields.io/pypi/v/py-surface)](https://pypi.org/project/py-surface/)
 
-The optional agent plugin ships with PySurface. This release pairs renderer protocol 5 with deployment format 1. Upgrade Python and React together. Existing site JSON remains valid. See [upgrading to PySurface](docs/handbook.md#upgrading-to-pysurface) before opening an existing project with unsaved drafts or stored layouts.
+Build a web interface visually, save it as JSON, and serve it with FastAPI. PySurface includes a React renderer, so you can build your first page with Python alone.
 
-| Surface | Public name |
-| --- | --- |
-| Python distribution | `py-surface` |
-| Python import | `pysurface` |
-| React package and hook | `@pysurface/react` and `usePySurface` |
-| Local commands | `pysurface` and `pysurface-qa` |
-| Runtime API | `/api/pysurface` |
-| Optional design transport | `/mcp/` |
-| Optional agent API | `PySurface.author()`, `PySurface.reviewer()`, `build_toolset` and `build_agent` from `pysurface.agents` |
-| Local QA server | `pysurface_qa` |
+Use the local builder to arrange text, forms, tables, and charts. Connect a Python service when you need live data or actions. Your application controls who can see the data and what they can change.
 
-## Start the builder
+## Quickstart
 
-Use Python 3.12 or newer. To install the published package in a virtual environment and open the builder, run
+Use **Python 3.12 or newer** in an activated virtual environment. Install `py-surface` from PyPI. The command and Python import are both `pysurface`.
 
 ```sh
 python -m pip install py-surface
 pysurface builder site.json
 ```
 
-The `pysurface` import and commands use the unhyphenated name. From a Git checkout, [build the renderer](#develop-and-verify) first. From a release ZIP, the renderer is ready. The examples below use uv from the project root.
+Open the [local builder](http://127.0.0.1:8000/builder). If `site.json` doesn't exist, PySurface creates it with one empty page.
+
+1. Choose **Add first component**.
+2. Set **Format** to **Markdown** and enter `**Hello from PySurface**` in **Content**.
+3. Choose **Insert component**. The preview should show your message in bold.
+4. Choose **Save file**, then **Open saved site** to see the saved page.
+
+### Run the saved site
+
+Stop the builder with **Ctrl+C**. In the same directory, validate the file and start the runtime.
 
 ```sh
-uv run --locked pysurface builder site.json
+pysurface check site.json
+pysurface serve site.json
 ```
 
-Open [the builder](http://127.0.0.1:8000/builder). A missing file starts with one empty page. An existing file must validate before it opens. The packaged wheel includes the compiled frontend.
+Open [the running site](http://127.0.0.1:8000/). You should see the same message without the editing controls. The runtime reads the file at startup. Restart it after saving changes.
 
-1. Under **Site settings**, change the name and choose which parts of the application header to show.
-2. Under **Defaults**, set theme, body scale, title size, accent, spacing, alignment and corner style. Use **Apply changes** to check the draft and refresh the canvas.
-3. Add pages and blocks in the structure panel. Select a block to edit its properties. Leave **Appearance overrides** on **Inherit** unless the block needs its own style.
-4. Finish one board at a time. Run any pending query, then choose **Use layout in definition** or **Discard**. Use **Save file** to write the entire checked draft. **Open saved site** opens the last saved version.
+Both modes listen on `127.0.0.1`. Use `--port` to change the port. Only the builder exposes editing endpoints.
 
-### Recover work after a restart
+## Editing and recovery
 
-Wait for **Draft saved locally**. The builder stores the latest checkpoint in `.pysurface/drafts.sqlite3` beside the project. Reopen the same file and choose **Recover draft**. Review external changes before selecting **Save file**. **Export draft** keeps a separate copy. **Discard draft** removes only that checkpoint. Unsaved input since the last acknowledgement can be lost. Keep the local database private because it can contain unfinished configuration and filter values.
+- **Style the whole site.** Set the theme, typography, and spacing under **Defaults**, then choose **Apply changes** to refresh the preview. Leave individual components on **Inherit** to follow those defaults.
+- **Save a board layout.** Run any pending query, then choose **Use layout in definition** or **Discard** before saving the file.
+- **Recover a draft.** After **Draft saved locally** appears, you can reopen the same file and choose **Recover draft**. Review any external changes before saving. **Export draft** keeps a separate copy.
 
-### Review a proposed definition
+Keep `.pysurface/drafts.sqlite3` private. It can contain unfinished configuration and filter values. A draft checkpoint leaves `site.json` unchanged until you choose **Save file**.
 
-The optional builder command `uv run --locked --extra mcp pysurface builder site.json --mcp-drafts` enables draft creation over MCP. Open a link to `/builder?draft=<id>` in the same workspace, choose **Review changes**, then **Open in editor**. Check the preview and choose **Save file** only when ready. The ordinary `--mcp` flag remains limited to inspection and validation. See [the handbook](docs/handbook.md) for permissions and the HTTP contract.
+## Connect a Python service
 
-## Check and run the saved site
-
-Stop the builder with Ctrl+C. These commands run the installed package against the same file.
+Install your application alongside PySurface. If it exports a `Service` instance named `service` from `myapp.dashboard`, start the builder with that binding.
 
 ```sh
-uv run --locked pysurface check site.json
-uv run --locked pysurface serve site.json
+pysurface builder site.json --service myapp.dashboard:service
 ```
 
-Open [the running site](http://127.0.0.1:8000/). The serving process reads a startup snapshot. Restart it to load a new file. Editing endpoints exist only in builder mode. The CLI binds to loopback. Use `--port` to select a different port.
+Use the same `--service` value with `check` and `serve` so all three commands resolve the same data sources and actions.
 
-## Connect a service
+The local CLI assumes a single user. For protected deployments, configure `Service.identity` with a verified resolver and pass `--require-identity`. Your host handles authentication, workspace membership, data access, and authorization.
 
-With no service, the editor supports unbound components and boards. To use live data and commands, install the application package alongside PySurface and pass `--service` with the importable module and attribute separated by a colon. The attribute must be an immutable `Service`. Use the same binding for builder, check and serve. Source and operation names in the configuration must resolve against this service.
+## Optional integrations
 
-The default loopback process is single-user. For a protected deployment configure `Service.identity` with a verified host resolver and add `--require-identity` to the CLI invocation. A host with an existing Starlette authentication backend can use `StarletteIdentity`. The application owns authentication, workspace membership, data access, command handlers and authorization. See [identity and access](docs/handbook.md#identity-and-access) for the required permissions. An optional layout store holds personal preferences. FastMCP and Projection Kit are independent extras.
-
-- [Configuration and service reference](docs/handbook.md)
-- [React package](react/README.md)
-
-## Local agent tools
-
-The [agent guide](docs/agents.md) covers both Pydantic AI and Codex. Install `py-surface[agents]` to run the builder and the author and reviewer in one Python environment. The base runtime has no AI dependency. The plugin and renderer share the framework version.
-
-From the extracted release, start a builder that can accept private draft proposals.
+The core builder runs without an AI model. To let a Pydantic AI agent propose changes, install the agent tools and enable draft submissions.
 
 ```sh
-uv run --locked --extra agents pysurface builder site.json --mcp-drafts
+python -m pip install 'py-surface[agents]'
+pysurface builder site.json --mcp-drafts
 ```
 
-Attach a role to one run of an existing Pydantic AI agent. The host keeps its model, dependencies, tools and execution loop.
+Use `PySurface.reviewer()` from `pysurface.agents` to inspect and validate a site. `PySurface.author()` can also submit private drafts. Open a proposal in the builder, choose **Review changes**, then **Open in editor**. Only **Save file** updates the site.
 
-```python
-from pysurface.agents import PySurface
+For Codex alone, install `py-surface[mcp]`. Start the builder with `--mcp` for read-only tools at `/mcp/` or `--mcp-drafts` to accept proposals.
 
-result = await agent.run(prompt, capabilities=[PySurface.reviewer()])
-```
+## Guides
 
-Choose `PySurface.author()` to propose private drafts. Use `build_toolset("reviewer")` for MCP tools alone or `build_agent("reviewer", model)` for a standalone agent. See [role selection and access](docs/agents.md#use-pydantic-ai) before sharing a builder.
+The repository and project ZIP include these guides.
 
-[Browser QA](docs/qa.md) provides optional Playwright and Chromium DevTools checks for the builder and rendered application. The QA process runs separately from FastAPI. The HTTP design tools describe and validate the interface.
+- [Handbook](docs/handbook.md) covers components, file format, services, and access control.
+- [React renderer](react/README.md) explains how to embed `@pysurface/react` and use `usePySurface` with the runtime API at `/api/pysurface`.
+- [Agent guide](docs/agents.md) shows how to connect Pydantic AI or Codex and review drafts.
+- [Browser QA](docs/qa.md) explains how to install `py-surface[qa]` and run `pysurface-qa` with Chromium.
+
+**Upgrading an existing project?** Back up the JSON file and SQLite databases before opening the builder. Follow the [upgrade guide](docs/handbook.md#upgrading-to-pysurface) to preserve drafts and layouts. Update Python and React together. The current renderer uses protocol 5 and reads version 1 site files.
 
 ## Develop and verify
 
-Use Python 3.12+, uv and Node 20.19+ or 22.12+. The release wheel already contains the renderer. To build from a clean Git checkout, run the following steps in order. Editable installs allow code generation before the frontend exists. A wheel or source distribution requires the built renderer and its referenced assets.
+For a Git checkout, use Python 3.12+, uv, and Node.js 20.19+ or 22.12+. Run these commands from the repository root to generate the TypeScript contracts from Python and build the renderer before packaging.
 
 ```sh
 uv sync --locked
@@ -99,7 +91,9 @@ npm --prefix react run build
 uv build
 ```
 
-For the full local release check, run these commands from the repository root. The verification script builds the frontend through the npm prepack step.
+Start the local build with `uv run --locked pysurface builder site.json`. The project ZIP already includes the compiled renderer.
+
+For the full release checks, run the following commands.
 
 ```sh
 uv sync --locked --all-extras
@@ -107,6 +101,6 @@ uv run --no-sync playwright install chromium
 bash scripts/verify.sh
 ```
 
-Set `CHROMIUM_PATH` to use an existing Chromium executable. The installed consumer checks use React 19 by default. Set `REACT_MAJOR=18` to test the other supported major version. The local checks regenerate contracts, verify Git drift, run lint and strict typing, enforce Python coverage, run Node tests and build both packages. The browser checks exercise the installed CLI from an isolated working directory. The release directory contains the deployment schema in `dist/definition.schema.json`.
+Set `CHROMIUM_PATH` to use an existing Chromium executable. The installed React package tests use React 19 by default. Set `REACT_MAJOR=18` to check React 18.
 
-After all checks pass, the script writes a single PySurface ZIP to `dist/`. The source list in `scripts/release-files.txt` is reviewed alongside changes that add, remove or rename files. The release check compares installed package contents with the source and built assets. It excludes sibling projects, local state and repository history.
+Verification checks generated contracts, lint, types, coverage, package contents, and browser behavior. It writes the project ZIP and `definition.schema.json` to `dist/`. Update `scripts/release-files.txt` when adding, removing, or renaming tracked files.
