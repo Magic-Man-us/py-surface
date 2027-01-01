@@ -8,8 +8,11 @@ LICENSE
 README.md
 THIRD_PARTY_NOTICES.txt
 docs/agents.md
+docs/assets/builder.png
+docs/assets/dashboard.png
 docs/handbook.md
 docs/qa.md
+examples/trails.py
 hatch_build.py
 plugins/pysurface/mcp.json
 plugins/pysurface/plugin.json

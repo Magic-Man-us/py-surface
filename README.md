@@ -1,83 +1,123 @@
 # PySurface
 
-[![PyPI version](https://img.shields.io/pypi/v/py-surface)](https://pypi.org/project/py-surface/)
+[![PyPI version](https://img.shields.io/pypi/v/py-surface?style=flat)](https://pypi.org/project/py-surface/)
+[![Python 3.12 or newer](https://img.shields.io/badge/python-3.12%2B-3776AB)](https://pypi.org/project/py-surface/)
+[![MIT license](https://img.shields.io/github/license/Magic-Man-us/py-surface)](https://github.com/Magic-Man-us/py-surface/blob/main/LICENSE)
 
-Build a web interface visually, save it as JSON, and serve it with FastAPI. PySurface includes a React renderer, so you can build your first page with Python alone.
-
-Use the local builder to arrange text, forms, tables, and charts. Connect a Python service when you need live data or actions. Your application controls who can see the data and what they can change.
-
-## Quickstart
-
-Use **Python 3.12 or newer** in an activated virtual environment. Install `py-surface` from PyPI. The command and Python import are both `pysurface`.
+**Build dashboards and internal tools in Python or a visual editor.** PySurface saves the layout as JSON, validates it with Pydantic, and serves it with FastAPI. The React frontend comes in the Python package.
 
 ```sh
 python -m pip install py-surface
 pysurface builder site.json
 ```
 
-Open the [local builder](http://127.0.0.1:8000/builder). If `site.json` doesn't exist, PySurface creates it with one empty page.
+[Quickstart](#quickstart) · [Run the dashboard](#run-the-dashboard) · [Python example](#build-a-page-in-python) · [Guides](#guides)
 
-1. Choose **Add first component**.
-2. Set **Format** to **Markdown** and enter `**Hello from PySurface**` in **Content**.
-3. Choose **Insert component**. The preview should show your message in bold.
-4. Choose **Save file**, then **Open saved site** to see the saved page.
+![Trail watch in dark mode showing totals for six trails, a bar chart of hikers and a pie chart of cyclists.](https://raw.githubusercontent.com/Magic-Man-us/py-surface/main/docs/assets/dashboard.png)
 
-### Run the saved site
+## Quickstart
 
-Stop the builder with **Ctrl+C**. In the same directory, validate the file and start the runtime.
+Use **Python 3.12+** in a virtual environment. Install `py-surface` with the hyphen and use `pysurface` for the CLI and Python import.
+
+Run the commands above and open [the builder](http://127.0.0.1:8000/builder). A new `site.json` starts with one empty page.
+
+1. Choose **Add first component** and set **Format** to **Markdown**.
+2. Enter `**Hello from PySurface**` in **Content** and choose **Insert component**. The preview shows your message in bold.
+3. Choose **Save file**, then **Open saved site** to see the result.
+
+Stop the builder with **Ctrl+C**. In the same directory, check the file and serve the page without editing controls.
 
 ```sh
 pysurface check site.json
 pysurface serve site.json
 ```
 
-Open [the running site](http://127.0.0.1:8000/). You should see the same message without the editing controls. The runtime reads the file at startup. Restart it after saving changes.
+Open [the saved site](http://127.0.0.1:8000/). Restart the runtime to load changes. The builder and runtime bind to `127.0.0.1` and accept `--port`.
 
-Both modes listen on `127.0.0.1`. Use `--port` to change the port. Only the builder exposes editing endpoints.
+## Run the dashboard
 
-## Editing and recovery
+[Trail watch](https://github.com/Magic-Man-us/py-surface/blob/main/examples/trails.py) uses six sample records to drive three metrics, two charts, and a searchable table. It runs locally without a database or API key.
 
-- **Style the whole site.** Set the theme, typography, and spacing under **Defaults**, then choose **Apply changes** to refresh the preview. Leave individual components on **Inherit** to follow those defaults.
-- **Save a board layout.** Run any pending query, then choose **Use layout in definition** or **Discard** before saving the file.
-- **Recover a draft.** After **Draft saved locally** appears, you can reopen the same file and choose **Recover draft**. Review any external changes before saving. **Export draft** keeps a separate copy.
+Save [trails.py](https://raw.githubusercontent.com/Magic-Man-us/py-surface/main/examples/trails.py) in an empty directory and run it there with PySurface installed.
 
-Keep `.pysurface/drafts.sqlite3` private. It can contain unfinished configuration and filter values. A draft checkpoint leaves `site.json` unchanged until you choose **Save file**.
+```sh
+python trails.py
+```
 
-## Connect a Python service
+Open [Trail watch](http://127.0.0.1:8765/). You should see **1,588 hikers** and **386 cyclists**. Select **Trail counts** to explore the rows, or switch to **Dark** to match the screenshot.
 
-Install your application alongside PySurface. If it exports a `Service` instance named `service` from `myapp.dashboard`, start the builder with that binding.
+### Edit the same dashboard
+
+Stop the server with **Ctrl+C**, then reopen the same `trails.json` in the builder.
+
+```sh
+python trails.py --edit
+```
+
+![PySurface builder with the Trail watch component tree on the left, a live dashboard preview in the center and appearance controls on the right.](https://raw.githubusercontent.com/Magic-Man-us/py-surface/main/docs/assets/builder.png)
+
+In the [dashboard builder](http://127.0.0.1:8765/builder), choose **Defaults**, change **Accent**, and select **Apply changes**. Choose **Save file**, stop the builder, and run `python trails.py` again. The new accent persists because the script reuses your saved layout.
+
+To use your own data, replace the sample rows in `counts()`. The charts, totals, and table all read from that one function.
+
+## Build a page in Python
+
+You can also create the JSON file directly. Save this example as `welcome.py` and run it in a directory without an existing `welcome.json`.
+
+```python
+from pysurface import Definition, Page, Route, Text
+
+page = Page(
+    title="Team handbook",
+    layout=Text(variant="markdown", value="**Start here** · Read the release checklist."),
+)
+site = Definition(title="Engineering", navigation=(Route(path="/", page=page),))
+
+with open("welcome.json", "x", encoding="utf-8") as output:
+    output.write(site.model_dump_json(indent=2, exclude_none=True))
+```
+
+```sh
+python welcome.py
+pysurface serve welcome.json
+```
+
+Open [the handbook](http://127.0.0.1:8000/) to see the page. Stop the server and run `pysurface builder welcome.json` to keep editing visually.
+
+## Working with the builder
+
+- **Appearance** — Components set to **Inherit** follow the site defaults. **Apply changes** updates the preview. **Save file** writes the JSON.
+- **Boards** — Run pending queries, then choose **Use layout in definition** or **Discard** before saving.
+- **Recovery** — After **Draft saved locally** appears, reopen the same file and choose **Recover draft** or **Export draft**. Keep `.pysurface/drafts.sqlite3` private. It can contain unfinished configuration and filter values.
+
+## Connect a service
+
+For live data, install your application alongside PySurface. If `myapp.dashboard` exports a `Service` named `service`, pass the same binding to `builder`, `check`, and `serve`.
 
 ```sh
 pysurface builder site.json --service myapp.dashboard:service
 ```
 
-Use the same `--service` value with `check` and `serve` so all three commands resolve the same data sources and actions.
+The local CLI assumes a single user. For protected deployments, configure `Service.identity` and pass `--require-identity`. Your host controls authentication, workspace membership, and access to data and actions.
 
-The local CLI assumes a single user. For protected deployments, configure `Service.identity` with a verified resolver and pass `--require-identity`. Your host handles authentication, workspace membership, data access, and authorization.
+## Optional agent tools
 
-## Optional integrations
-
-The core builder runs without an AI model. To let a Pydantic AI agent propose changes, install the agent tools and enable draft submissions.
+Install `py-surface[agents]` for Pydantic AI or `py-surface[mcp]` for Codex alone. Start the builder with `--mcp` for inspection and validation, or enable private proposals with the following command.
 
 ```sh
-python -m pip install 'py-surface[agents]'
 pysurface builder site.json --mcp-drafts
 ```
 
-Use `PySurface.reviewer()` from `pysurface.agents` to inspect and validate a site. `PySurface.author()` can also submit private drafts. Open a proposal in the builder, choose **Review changes**, then **Open in editor**. Only **Save file** updates the site.
-
-For Codex alone, install `py-surface[mcp]`. Start the builder with `--mcp` for read-only tools at `/mcp/` or `--mcp-drafts` to accept proposals.
+`PySurface.reviewer()` can inspect and validate the site. `PySurface.author()` can also submit a draft. Choose **Review changes**, then **Open in editor** to inspect it before saving.
 
 ## Guides
 
-The repository and project ZIP include these guides.
+- [Handbook](https://github.com/Magic-Man-us/py-surface/blob/main/docs/handbook.md) covers components, file format, services, and access control.
+- [React renderer](https://github.com/Magic-Man-us/py-surface/blob/main/react/README.md) explains how to embed `@pysurface/react` and use `usePySurface` with the runtime API at `/api/pysurface`.
+- [Agent guide](https://github.com/Magic-Man-us/py-surface/blob/main/docs/agents.md) shows how to connect Pydantic AI or Codex and review drafts.
+- [Browser QA](https://github.com/Magic-Man-us/py-surface/blob/main/docs/qa.md) explains how to install `py-surface[qa]` and run `pysurface-qa` with Chromium.
 
-- [Handbook](docs/handbook.md) covers components, file format, services, and access control.
-- [React renderer](react/README.md) explains how to embed `@pysurface/react` and use `usePySurface` with the runtime API at `/api/pysurface`.
-- [Agent guide](docs/agents.md) shows how to connect Pydantic AI or Codex and review drafts.
-- [Browser QA](docs/qa.md) explains how to install `py-surface[qa]` and run `pysurface-qa` with Chromium.
-
-**Upgrading an existing project?** Back up the JSON file and SQLite databases before opening the builder. Follow the [upgrade guide](docs/handbook.md#upgrading-to-pysurface) to preserve drafts and layouts. Update Python and React together. The current renderer uses protocol 5 and reads version 1 site files.
+**Upgrading an existing project?** Back up the JSON file and SQLite databases before opening the builder. Follow the [upgrade guide](https://github.com/Magic-Man-us/py-surface/blob/main/docs/handbook.md#upgrading-to-pysurface) to preserve drafts and layouts. Update Python and React together. The current renderer uses protocol 5 and reads version 1 site files.
 
 ## Develop and verify
 
@@ -107,6 +147,6 @@ Verification checks generated contracts, lint, types, coverage, package contents
 
 ## License
 
-PySurface is available under the [MIT License](LICENSE). You can use it in commercial or open-source applications. Include the copyright and permission notices when distributing copies or substantial portions of PySurface.
+PySurface is available under the [MIT License](https://github.com/Magic-Man-us/py-surface/blob/main/LICENSE). You can use it in commercial or open-source applications. Include the copyright and permission notices when distributing copies or substantial portions of PySurface.
 
-Bundled dependencies retain their own licenses. See the [third-party notices](THIRD_PARTY_NOTICES.txt).
+Bundled dependencies retain their own licenses. See the [third-party notices](https://github.com/Magic-Man-us/py-surface/blob/main/THIRD_PARTY_NOTICES.txt).
